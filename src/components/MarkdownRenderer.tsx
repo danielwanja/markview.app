@@ -77,15 +77,16 @@ function parseMarkdown(md: string): string {
   // Blockquotes
   html = html.replace(/^> (.+)$/gim, '<blockquote class="border-l-4 pl-4 italic my-4">$1</blockquote>');
 
-  // Paragraphs
-  html = html.replace(/^(?!<[\/]?(?:h[1-3]|ul|ol|li|blockquote|pre|code))(.*\S.*)$/gim, '<p class="my-4 leading-relaxed">$1</p>');
+  // Paragraphs (exclude placeholders)
+  html = html.replace(/^(?!<[\/]?(?:h[1-3]|ul|ol|li|blockquote|pre|code)|__CODE_BLOCK_)(.*\S.*)$/gim, '<p class="my-4 leading-relaxed">$1</p>');
 
   // Line breaks
   html = html.replace(/\n\n/g, '</p><p class="my-4 leading-relaxed">');
 
-  // Restore code blocks from placeholders
+  // Restore code blocks from placeholders (use global replace to handle wrapped placeholders)
   codeBlocks.forEach((block, index) => {
-    html = html.replace(`__CODE_BLOCK_${index}__`, block);
+    const placeholder = `__CODE_BLOCK_${index}__`;
+    html = html.split(placeholder).join(block);
   });
 
   return html;
