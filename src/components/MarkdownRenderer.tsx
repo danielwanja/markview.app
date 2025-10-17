@@ -53,6 +53,9 @@ function parseMarkdown(md: string): string {
   html = html.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
   html = html.replace(/_(.+?)_/g, '<em class="italic">$1</em>');
 
+  // Images (must come before links)
+  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="max-w-full h-auto my-4 rounded-lg" />');
+
   // Links
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="underline hover:no-underline">$1</a>');
 

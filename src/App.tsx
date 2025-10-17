@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { FileText } from 'lucide-react';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
+import { handleZipFile, handleFolderDrop, handleSingleFile, resolveImageReferences } from './utils/fileHandler';
 
 function App() {
   const [content, setContent] = useState<string>('');
@@ -14,6 +15,8 @@ function App() {
   const [savedPageBeforeGrid, setSavedPageBeforeGrid] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>('');
+  const [images, setImages] = useState<Map<string, string>>(new Map());
+  const [markdownFiles, setMarkdownFiles] = useState<Array<{name: string; content: string; path: string}>>([]);
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -85,13 +88,20 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (content) {
+    if (content && markdownFiles.length > 0) {
+      const currentFile = markdownFiles[0];
+      const resolvedContent = resolveImageReferences(content, currentFile.path, images);
+      const pageArray = resolvedContent.split('---').map(p => p.trim());
+      setPages(pageArray);
+      setCurrentPage(0);
+      setScrollY(0);
+    } else if (content) {
       const pageArray = content.split('---').map(p => p.trim());
       setPages(pageArray);
       setCurrentPage(0);
       setScrollY(0);
     }
-  }, [content]);
+  }, [content, markdownFiles, images]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -143,15 +153,52 @@ function App() {
     setScrollY(0);
   }, [currentPage]);
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file && file.name.endsWith('.md')) {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        setContent(evt.target?.result as string);
-      };
-      reader.readAsText(file);
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const items = e.dataTransfer.items;
+      const files = e.dataTransfer.files;
+
+      let loadedContent;
+
+      if (items && items.length > 0 && items[0].webkitGetAsEntry) {
+        const entry = items[0].webkitGetAsEntry();
+
+        if (entry?.isDirectory) {
+          loadedContent = await handleFolderDrop(items);
+        } else if (files[0]?.name.endsWith('.zip')) {
+          loadedContent = await handleZipFile(files[0]);
+        } else if (files[0]?.name.match(/\.(md|markdown)$/i)) {
+          loadedContent = await handleSingleFile(files[0]);
+        } else {
+          throw new Error('Please drop a markdown file (.md), a ZIP file containing markdown files, or a folder with markdown files');
+        }
+      } else if (files.length > 0) {
+        if (files[0].name.endsWith('.zip')) {
+          loadedContent = await handleZipFile(files[0]);
+        } else if (files[0].name.match(/\.(md|markdown)$/i)) {
+          loadedContent = await handleSingleFile(files[0]);
+        } else {
+          throw new Error('Please drop a markdown file (.md) or a ZIP file containing markdown files');
+        }
+      } else {
+        throw new Error('No valid files detected');
+      }
+
+      if (loadedContent.markdownFiles.length === 0) {
+        throw new Error('No markdown files found in the dropped content');
+      }
+
+      setMarkdownFiles(loadedContent.markdownFiles);
+      setImages(loadedContent.images);
+      setContent(loadedContent.markdownFiles[0].content);
+      setIsLoading(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load files');
+      setIsLoading(false);
     }
   };
 
@@ -198,7 +245,7 @@ function App() {
               <p className={`text-sm font-mono text-center mb-4 ${
                 isDark ? 'text-green-500/70' : 'text-gray-600'
               }`}>
-                You can still drop a markdown file to view it locally
+                You can still drop a markdown file, folder, or ZIP to view it locally
               </p>
             </div>
           ) : (
@@ -206,7 +253,7 @@ function App() {
               <p className={`text-lg font-mono text-center max-w-md ${
                 isDark ? 'text-green-500/70' : 'text-gray-600'
               }`}>
-                Drop a markdown file to begin
+                Drop a markdown file, folder, or ZIP archive to begin
               </p>
               <div className={`mt-8 text-sm font-mono space-y-1 ${
                 isDark ? 'text-green-600' : 'text-gray-500'
