@@ -27,21 +27,21 @@ function App() {
         const encodedUrl = path.substring(3);
 
         if (!encodedUrl) {
-          setError('No markdown URL provided in the path');
+          setError('No file URL provided in the path');
           return;
         }
 
-        let markdownUrl = encodedUrl;
+        let fileUrl = encodedUrl;
 
         try {
-          markdownUrl = decodeURIComponent(encodedUrl);
+          fileUrl = decodeURIComponent(encodedUrl);
         } catch (e) {
           setError('Invalid URL encoding in path');
           return;
         }
 
-        if (!markdownUrl.startsWith('http://') && !markdownUrl.startsWith('https://')) {
-          setError('Markdown URL must start with http:// or https://');
+        if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://')) {
+          setError('File URL must start with http:// or https://');
           return;
         }
 
@@ -49,35 +49,64 @@ function App() {
         setError('');
 
         try {
-          const response = await fetch(markdownUrl);
+          const response = await fetch(fileUrl);
 
           if (!response.ok) {
             if (response.status === 404) {
-              setError(`File not found: ${markdownUrl}`);
+              setError(`File not found: ${fileUrl}`);
             } else if (response.status === 403) {
-              setError(`Access denied: ${markdownUrl}`);
+              setError(`Access denied: ${fileUrl}`);
             } else {
-              setError(`Failed to load file (HTTP ${response.status}): ${markdownUrl}`);
+              setError(`Failed to load file (HTTP ${response.status}): ${fileUrl}`);
             }
             setIsLoading(false);
             return;
           }
 
-          const text = await response.text();
+          const contentType = response.headers.get('content-type') || '';
+          const urlLower = fileUrl.toLowerCase();
+          const isZipFile = urlLower.endsWith('.zip') ||
+                           contentType.includes('application/zip') ||
+                           contentType.includes('application/x-zip-compressed');
 
-          if (!text || text.trim().length === 0) {
-            setError('The markdown file is empty');
+          if (isZipFile) {
+            const blob = await response.blob();
+            const file = new File([blob], 'downloaded.zip', { type: 'application/zip' });
+
+            try {
+              const loadedContent = await handleZipFile(file);
+
+              if (loadedContent.markdownFiles.length === 0) {
+                setError('No markdown files found in the ZIP archive');
+                setIsLoading(false);
+                return;
+              }
+
+              setMarkdownFiles(loadedContent.markdownFiles);
+              setImages(loadedContent.images);
+              setContent(loadedContent.markdownFiles[0].content);
+              setIsLoading(false);
+            } catch (zipErr) {
+              setError(`Error processing ZIP file: ${zipErr instanceof Error ? zipErr.message : 'Unknown error'}`);
+              setIsLoading(false);
+            }
+          } else {
+            const text = await response.text();
+
+            if (!text || text.trim().length === 0) {
+              setError('The markdown file is empty');
+              setIsLoading(false);
+              return;
+            }
+
+            setContent(text);
             setIsLoading(false);
-            return;
           }
-
-          setContent(text);
-          setIsLoading(false);
         } catch (err) {
           if (err instanceof TypeError && err.message.includes('Failed to fetch')) {
-            setError(`Network error: Unable to fetch ${markdownUrl}. This might be due to CORS restrictions or network connectivity issues.`);
+            setError(`Network error: Unable to fetch ${fileUrl}. This might be due to CORS restrictions or network connectivity issues.`);
           } else {
-            setError(`Error loading markdown: ${err instanceof Error ? err.message : 'Unknown error'}`);
+            setError(`Error loading file: ${err instanceof Error ? err.message : 'Unknown error'}`);
           }
           setIsLoading(false);
         }
@@ -270,9 +299,12 @@ function App() {
               }`}>
                 <p className="font-mono text-sm font-bold mb-2">Load from URL:</p>
                 <p className="font-mono text-xs break-all">
-                  {window.location.origin}/@/&lt;markdown-url&gt;
+                  {window.location.origin}/@/&lt;file-url&gt;
                 </p>
                 <p className="font-mono text-xs mt-2 opacity-70">
+                  Supports: .md files or .zip archives
+                </p>
+                <p className="font-mono text-xs mt-1 opacity-70">
                   Example: {window.location.origin}/@/https://example.com/file.md
                 </p>
               </div>
