@@ -18,7 +18,17 @@ function App() {
   const [error, setError] = useState<string>('');
   const [images, setImages] = useState<Map<string, string>>(new Map());
   const [markdownFiles, setMarkdownFiles] = useState<Array<{name: string; content: string; path: string}>>([]);
+  const [marginIndex, setMarginIndex] = useState(0);
+  const [showMarginNotification, setShowMarginNotification] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  const marginPresets = [
+    { width: 'none', label: 'Off', description: 'Full width' },
+    { width: '90ch', label: '90ch', description: 'Gentle' },
+    { width: '75ch', label: '75ch', description: 'Classic' },
+    { width: '66ch', label: '66ch', description: 'Denser' },
+    { width: '58ch', label: '58ch', description: 'Narrow' },
+  ];
 
   useEffect(() => {
     const loadMarkdownFromURL = async () => {
@@ -162,6 +172,10 @@ function App() {
         setImages(new Map());
         setMarkdownFiles([]);
         setError('');
+      } else if (e.key === 'm') {
+        e.preventDefault();
+        setMarginIndex((prev) => (prev + 1) % marginPresets.length);
+        setShowMarginNotification(true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         setGridSelectedIndex(currentPage);
@@ -200,7 +214,16 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, pages.length, showGrid]);
+  }, [currentPage, pages.length, showGrid, marginPresets.length]);
+
+  useEffect(() => {
+    if (showMarginNotification) {
+      const timer = setTimeout(() => {
+        setShowMarginNotification(false);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [showMarginNotification]);
 
   const isDark = theme === 'dark' || theme === 'blue';
   const themeClasses = theme === 'dark'
@@ -349,6 +372,7 @@ function App() {
                 <p>↑ ↓ : Scroll content</p>
                 <p>PgUp/PgDn : Scroll faster</p>
                 <p>W : Toggle theme</p>
+                <p>M : Cycle margins (Off / 90ch / 75ch / 66ch / 58ch)</p>
                 <p>F : Fullscreen mode</p>
                 <p>H : Open help documentation</p>
                 <p>Ctrl+C : Reset application</p>
@@ -383,22 +407,45 @@ function App() {
 
           <main className="flex-1 overflow-hidden" ref={contentRef}>
             <div
-              className="h-full px-8 py-8 overflow-hidden"
+              className="h-full px-8 py-8 overflow-hidden flex justify-center"
               style={{ transform: `translateY(-${scrollY}px)` }}
             >
-              <MarkdownRenderer
-                content={pages[currentPage]}
-                isDark={isDark}
-              />
+              <div
+                className="w-full"
+                style={{
+                  maxWidth: marginPresets[marginIndex].width === 'none' ? 'none' : marginPresets[marginIndex].width
+                }}
+              >
+                <MarkdownRenderer
+                  content={pages[currentPage]}
+                  isDark={isDark}
+                />
+              </div>
             </div>
           </main>
 
           <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
             <div className="flex justify-between items-center">
-              <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
+              <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
               <span>{themeName} MODE</span>
             </div>
           </footer>
+
+          {showMarginNotification && (
+            <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 animate-in fade-in duration-200">
+              <div className={`px-8 py-4 rounded-lg border-2 ${themeBorder} ${themeBg} backdrop-blur-md shadow-2xl`}>
+                <p className={`text-lg font-mono font-bold ${themeTitle}`}>
+                  Margins: {marginPresets[marginIndex].label}
+                  <span className={`ml-3 text-sm ${themeTextSecondary}`}>
+                    ({marginIndex + 1}/{marginPresets.length})
+                  </span>
+                </p>
+                <p className={`text-sm font-mono mt-1 ${themeAccent}/70`}>
+                  {marginPresets[marginIndex].description} — press M again
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
