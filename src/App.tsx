@@ -139,7 +139,30 @@ function App() {
         return;
       }
 
-      if (e.key === 'Escape') {
+      if (e.key === 'f') {
+        e.preventDefault();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch((err) => {
+            console.error('Error attempting to enable fullscreen:', err);
+          });
+        } else {
+          document.exitFullscreen().catch((err) => {
+            console.error('Error attempting to exit fullscreen:', err);
+          });
+        }
+      } else if (e.key === 'h') {
+        e.preventDefault();
+        window.open('https://markview.app/@/https://n-so.com/assets/markview/user-guide.zip', '_blank');
+      } else if (e.key === 'c' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setContent('');
+        setPages([]);
+        setCurrentPage(0);
+        setScrollY(0);
+        setImages(new Map());
+        setMarkdownFiles([]);
+        setError('');
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         setGridSelectedIndex(currentPage);
         setSavedPageBeforeGrid(currentPage);
@@ -325,7 +348,10 @@ function App() {
                 <p>Esc : Grid view</p>
                 <p>↑ ↓ : Scroll content</p>
                 <p>PgUp/PgDn : Scroll faster</p>
-                <p>W : Toggle light/dark mode</p>
+                <p>W : Toggle theme</p>
+                <p>F : Fullscreen mode</p>
+                <p>H : Open help documentation</p>
+                <p>Ctrl+C : Reset application</p>
               </div>
               <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl ${themeInfoBg}`}>
                 <p className="font-mono text-sm font-bold mb-2">Load from URL:</p>
@@ -369,7 +395,7 @@ function App() {
 
           <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
             <div className="flex justify-between items-center">
-              <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme</span>
+              <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
               <span>{themeName} MODE</span>
             </div>
           </footer>
