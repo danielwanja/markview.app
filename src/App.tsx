@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
 import { handleZipFile, handleFolderDrop, handleSingleFile, resolveImageReferences } from './utils/fileHandler';
+import { splitIntoPages } from './utils/pageSplitter';
 
 function App() {
   const [content, setContent] = useState<string>('');
@@ -120,12 +121,12 @@ function App() {
     if (content && markdownFiles.length > 0) {
       const currentFile = markdownFiles[0];
       const resolvedContent = resolveImageReferences(content, currentFile.path, images);
-      const pageArray = resolvedContent.split('---').map(p => p.trim());
+      const pageArray = splitIntoPages(resolvedContent);
       setPages(pageArray);
       setCurrentPage(0);
       setScrollY(0);
     } else if (content) {
-      const pageArray = content.split('---').map(p => p.trim());
+      const pageArray = splitIntoPages(content);
       setPages(pageArray);
       setCurrentPage(0);
       setScrollY(0);

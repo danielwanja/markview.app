@@ -18,8 +18,8 @@ export function MarkdownRenderer({ content, isDark }: MarkdownRendererProps) {
     <div
       className={`prose prose-lg max-w-none font-mono ${
         isDark
-          ? 'prose-invert prose-headings:text-green-400 prose-p:text-green-500 prose-strong:text-green-300 prose-code:text-green-300 prose-a:text-green-400'
-          : 'prose-headings:text-gray-900 prose-p:text-gray-700 prose-strong:text-gray-900 prose-code:text-gray-800 prose-a:text-blue-600'
+          ? 'prose-invert prose-headings:text-green-400 prose-p:text-green-500 prose-strong:text-green-300 prose-code:text-green-300 prose-a:text-green-400 prose-table:border-green-700'
+          : 'prose-headings:text-gray-900 prose-p:text-gray-700 prose-strong:text-gray-900 prose-code:text-gray-800 prose-a:text-blue-600 prose-table:border-gray-300'
       }`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
@@ -36,6 +36,9 @@ function parseMarkdown(md: string): string {
     const withLineNumbers = addLineNumbers(highlighted);
     return `<pre class="code-block overflow-x-auto"><code class="language-${lang || 'text'}">${withLineNumbers}</code></pre>`;
   });
+
+  // Parse tables before other inline parsing
+  html = parseMarkdownTables(html);
 
   // Inline code
   html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded">$1</code>');
@@ -88,4 +91,63 @@ function escapeHtml(text: string): string {
     "'": '&#039;'
   };
   return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+function parseMarkdownTables(md: string): string {
+  const lines = md.split('\n');
+  let result: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const nextLine = i + 1 < lines.length ? lines[i + 1] : '';
+
+    if (line.includes('|') && nextLine.match(/^\s*\|?[\s:-]+\|[\s|:-]+\|?\s*$/)) {
+      const headerCells = line.split('|').map(cell => cell.trim()).filter(cell => cell);
+      const separatorCells = nextLine.split('|').map(cell => cell.trim()).filter(cell => cell);
+
+      const alignments = separatorCells.map(cell => {
+        const left = cell.startsWith(':');
+        const right = cell.endsWith(':');
+        if (left && right) return 'center';
+        if (right) return 'right';
+        if (left) return 'left';
+        return 'left';
+      });
+
+      let tableHtml = '<table class="min-w-full my-6 border-collapse"><thead><tr>';
+
+      headerCells.forEach((cell, idx) => {
+        const align = alignments[idx] || 'left';
+        tableHtml += `<th class="border border-current px-4 py-2 font-bold text-${align}">${cell}</th>`;
+      });
+
+      tableHtml += '</tr></thead><tbody>';
+
+      i += 2;
+
+      while (i < lines.length && lines[i].includes('|')) {
+        const rowCells = lines[i].split('|').map(cell => cell.trim()).filter(cell => cell);
+
+        if (rowCells.length > 0) {
+          tableHtml += '<tr>';
+          rowCells.forEach((cell, idx) => {
+            const align = alignments[idx] || 'left';
+            tableHtml += `<td class="border border-current px-4 py-2 text-${align}">${cell}</td>`;
+          });
+          tableHtml += '</tr>';
+        }
+
+        i++;
+      }
+
+      tableHtml += '</tbody></table>';
+      result.push(tableHtml);
+    } else {
+      result.push(line);
+      i++;
+    }
+  }
+
+  return result.join('\n');
 }
