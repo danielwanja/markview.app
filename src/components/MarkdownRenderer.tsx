@@ -36,7 +36,7 @@ function parseMarkdown(md: string): string {
     const highlighted = highlightCode(trimmedCode, lang);
     const withLineNumbers = addLineNumbers(highlighted);
     const codeBlockHtml = `<pre class="code-block overflow-x-auto"><code class="language-${lang || 'text'}">${withLineNumbers}</code></pre>`;
-    const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`;
+    const placeholder = `\u0000CODEBLOCK${codeBlocks.length}\u0000`;
     codeBlocks.push(codeBlockHtml);
     return placeholder;
   });
@@ -77,15 +77,15 @@ function parseMarkdown(md: string): string {
   // Blockquotes
   html = html.replace(/^> (.+)$/gim, '<blockquote class="border-l-4 pl-4 italic my-4">$1</blockquote>');
 
-  // Paragraphs (exclude placeholders)
-  html = html.replace(/^(?!<[\/]?(?:h[1-3]|ul|ol|li|blockquote|pre|code)|__CODE_BLOCK_)(.*\S.*)$/gim, '<p class="my-4 leading-relaxed">$1</p>');
+  // Paragraphs
+  html = html.replace(/^(?!<[\/]?(?:h[1-3]|ul|ol|li|blockquote|pre|code))(.*\S.*)$/gim, '<p class="my-4 leading-relaxed">$1</p>');
 
   // Line breaks
   html = html.replace(/\n\n/g, '</p><p class="my-4 leading-relaxed">');
 
-  // Restore code blocks from placeholders (use global replace to handle wrapped placeholders)
+  // Restore code blocks from placeholders
   codeBlocks.forEach((block, index) => {
-    const placeholder = `__CODE_BLOCK_${index}__`;
+    const placeholder = `\u0000CODEBLOCK${index}\u0000`;
     html = html.split(placeholder).join(block);
   });
 
