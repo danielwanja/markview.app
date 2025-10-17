@@ -206,3 +206,90 @@ body:has(.bg-gray-50) .hljs-subst {
 body:has(.bg-gray-50) .hljs-formula {
   background-color: rgba(0, 0, 0, 0.05);
 }
+
+/* Blue/Cyan Theme Syntax Colors */
+body:has(.bg-slate-900) .hljs-keyword,
+body:has(.bg-slate-900) .hljs-operator,
+body:has(.bg-slate-900) .hljs-built_in {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-string,
+body:has(.bg-slate-900) .hljs-regexp {
+  color: #fbbf24;
+}
+
+body:has(.bg-slate-900) .hljs-comment,
+body:has(.bg-slate-900) .hljs-quote {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+body:has(.bg-slate-900) .hljs-number,
+body:has(.bg-slate-900) .hljs-literal {
+  color: #a78bfa;
+}
+
+body:has(.bg-slate-900) .hljs-function .hljs-title,
+body:has(.bg-slate-900) .hljs-title.function_ {
+  color: #34d399;
+}
+
+body:has(.bg-slate-900) .hljs-class .hljs-title,
+body:has(.bg-slate-900) .hljs-title.class_ {
+  color: #22d3ee;
+}
+
+body:has(.bg-slate-900) .hljs-type,
+body:has(.bg-slate-900) .hljs-class {
+  color: #22d3ee;
+}
+
+body:has(.bg-slate-900) .hljs-variable,
+body:has(.bg-slate-900) .hljs-property {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-attr,
+body:has(.bg-slate-900) .hljs-attribute {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-params {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-meta,
+body:has(.bg-slate-900) .hljs-doctag {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-tag,
+body:has(.bg-slate-900) .hljs-name,
+body:has(.bg-slate-900) .hljs-selector-tag {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-deletion {
+  color: #f87171;
+}
+
+body:has(.bg-slate-900) .hljs-addition {
+  color: #34d399;
+}
+
+body:has(.bg-slate-900) .hljs-symbol,
+body:has(.bg-slate-900) .hljs-bullet,
+body:has(.bg-slate-900) .hljs-link {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-section,
+body:has(.bg-slate-900) .hljs-selector-id,
+body:has(.bg-slate-900) .hljs-selector-class,
+body:has(.bg-slate-900) .hljs-selector-attr,
+body:has(.bg-slate-900) .hljs-selector-pseudo,
+body:has(.bg-slate-900) .hljs-template-variable,
+body:has(.bg-slate-900) .hljs-template-tag {
+  color: #67e8f9;
+}

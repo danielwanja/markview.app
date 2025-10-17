@@ -9,7 +9,7 @@ function App() {
   const [content, setContent] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(0);
   const [pages, setPages] = useState<string[]>([]);
-  const [isDark, setIsDark] = useState(true);
+  const [theme, setTheme] = useState<'dark' | 'light' | 'blue'>('dark');
   const [scrollY, setScrollY] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
   const [gridSelectedIndex, setGridSelectedIndex] = useState(0);
@@ -145,7 +145,7 @@ function App() {
         setSavedPageBeforeGrid(currentPage);
         setShowGrid(true);
       } else if (e.key === 'w') {
-        setIsDark(prev => !prev);
+        setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
       } else if (e.key === 'ArrowLeft' && currentPage > 0) {
         setCurrentPage(prev => prev - 1);
         setScrollY(0);
@@ -178,6 +178,54 @@ function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentPage, pages.length, showGrid]);
+
+  const isDark = theme === 'dark' || theme === 'blue';
+  const themeClasses = theme === 'dark'
+    ? 'bg-black text-green-400'
+    : theme === 'light'
+    ? 'bg-gray-50 text-gray-900'
+    : 'bg-slate-900 text-cyan-400';
+  const themeAccent = theme === 'dark'
+    ? 'text-green-500'
+    : theme === 'light'
+    ? 'text-gray-600'
+    : 'text-cyan-500';
+  const themeBorder = theme === 'dark'
+    ? 'border-green-900/50'
+    : theme === 'light'
+    ? 'border-gray-300'
+    : 'border-cyan-900/50';
+  const themeBg = theme === 'dark'
+    ? 'bg-black/50'
+    : theme === 'light'
+    ? 'bg-white/50'
+    : 'bg-slate-900/50';
+  const themeTextSecondary = theme === 'dark'
+    ? 'text-green-600'
+    : theme === 'light'
+    ? 'text-gray-500'
+    : 'text-cyan-600';
+  const themeLoadingBorder = theme === 'dark'
+    ? 'border-green-500 border-t-transparent'
+    : theme === 'light'
+    ? 'border-gray-600 border-t-transparent'
+    : 'border-cyan-500 border-t-transparent';
+  const themeErrorBg = theme === 'dark'
+    ? 'bg-red-950/30 border-red-500/50 text-red-400'
+    : theme === 'light'
+    ? 'bg-red-50 border-red-300 text-red-700'
+    : 'bg-red-950/30 border-red-500/50 text-red-400';
+  const themeInfoBg = theme === 'dark'
+    ? 'bg-green-950/20 border-green-700/30 text-green-500/70'
+    : theme === 'light'
+    ? 'bg-blue-50 border-blue-200 text-gray-700'
+    : 'bg-cyan-950/20 border-cyan-700/30 text-cyan-500/70';
+  const themeTitle = theme === 'dark'
+    ? 'text-green-400'
+    : theme === 'light'
+    ? 'text-gray-800'
+    : 'text-cyan-400';
+  const themeName = theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'BLUE';
 
   useEffect(() => {
     setScrollY(0);
@@ -238,56 +286,40 @@ function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-300 ${
-        isDark ? 'bg-black text-green-400' : 'bg-gray-50 text-gray-900'
-      }`}
+      className={`min-h-screen transition-colors duration-300 ${themeClasses}`}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
     >
       {pages.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-screen px-4">
-          <FileText className={`w-20 h-20 mb-6 ${isDark ? 'text-green-500' : 'text-gray-600'}`} />
-          <h1 className={`text-4xl font-mono mb-4 ${
-            isDark ? 'text-green-400' : 'text-gray-800'
-          }`}>
+          <FileText className={`w-20 h-20 mb-6 ${themeAccent}`} />
+          <h1 className={`text-4xl font-mono mb-4 ${themeTitle}`}>
             MARKVIEW
           </h1>
 
           {isLoading ? (
             <div className="flex flex-col items-center">
-              <div className={`animate-spin rounded-full h-12 w-12 border-4 mb-4 ${
-                isDark ? 'border-green-500 border-t-transparent' : 'border-gray-600 border-t-transparent'
-              }`}></div>
-              <p className={`text-lg font-mono text-center max-w-md ${
-                isDark ? 'text-green-500/70' : 'text-gray-600'
-              }`}>
+              <div className={`animate-spin rounded-full h-12 w-12 border-4 mb-4 ${themeLoadingBorder}`}></div>
+              <p className={`text-lg font-mono text-center max-w-md ${themeAccent}/70`}>
                 Loading markdown file...
               </p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center max-w-2xl">
-              <div className={`mb-6 px-6 py-4 rounded-lg border-2 ${
-                isDark ? 'bg-red-950/30 border-red-500/50 text-red-400' : 'bg-red-50 border-red-300 text-red-700'
-              }`}>
+              <div className={`mb-6 px-6 py-4 rounded-lg border-2 ${themeErrorBg}`}>
                 <p className="text-lg font-mono font-bold mb-2">Error Loading Markdown</p>
                 <p className="font-mono text-sm break-words">{error}</p>
               </div>
-              <p className={`text-sm font-mono text-center mb-4 ${
-                isDark ? 'text-green-500/70' : 'text-gray-600'
-              }`}>
+              <p className={`text-sm font-mono text-center mb-4 ${themeAccent}/70`}>
                 You can still drop a markdown file, folder, or ZIP to view it locally
               </p>
             </div>
           ) : (
             <>
-              <p className={`text-lg font-mono text-center max-w-md ${
-                isDark ? 'text-green-500/70' : 'text-gray-600'
-              }`}>
+              <p className={`text-lg font-mono text-center max-w-md ${themeAccent}/70`}>
                 Drop a markdown file, folder, or ZIP archive to begin
               </p>
-              <div className={`mt-8 text-sm font-mono space-y-1 ${
-                isDark ? 'text-green-600' : 'text-gray-500'
-              }`}>
+              <div className={`mt-8 text-sm font-mono space-y-1 ${themeTextSecondary}`}>
                 <p>← → Space : Navigate pages</p>
                 <p>Home : First page | End : Last page</p>
                 <p>Esc : Grid view</p>
@@ -295,9 +327,7 @@ function App() {
                 <p>PgUp/PgDn : Scroll faster</p>
                 <p>W : Toggle light/dark mode</p>
               </div>
-              <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl ${
-                isDark ? 'bg-green-950/20 border-green-700/30 text-green-500/70' : 'bg-blue-50 border-blue-200 text-gray-700'
-              }`}>
+              <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl ${themeInfoBg}`}>
                 <p className="font-mono text-sm font-bold mb-2">Load from URL:</p>
                 <p className="font-mono text-xs break-all">
                   {window.location.origin}/@/&lt;file-url&gt;
@@ -314,18 +344,12 @@ function App() {
         </div>
       ) : (
         <div className="flex flex-col h-screen">
-          <header className={`px-8 py-4 border-b ${
-            isDark ? 'border-green-900/50 bg-black/50' : 'border-gray-300 bg-white/50'
-          } backdrop-blur-sm`}>
+          <header className={`px-8 py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm`}>
             <div className="flex items-center justify-between">
-              <h1 className={`text-2xl font-mono font-bold ${
-                isDark ? 'text-green-400' : 'text-gray-800'
-              }`}>
+              <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
                 MARKVIEW
               </h1>
-              <div className={`text-sm font-mono ${
-                isDark ? 'text-green-500' : 'text-gray-600'
-              }`}>
+              <div className={`text-sm font-mono ${themeAccent}`}>
                 Page {currentPage + 1} / {pages.length}
               </div>
             </div>
@@ -343,12 +367,10 @@ function App() {
             </div>
           </main>
 
-          <footer className={`px-8 py-3 border-t text-xs font-mono ${
-            isDark ? 'border-green-900/50 bg-black/50 text-green-600' : 'border-gray-300 bg-white/50 text-gray-500'
-          } backdrop-blur-sm`}>
+          <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
             <div className="flex justify-between items-center">
               <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme</span>
-              <span>{isDark ? 'DARK' : 'LIGHT'} MODE</span>
+              <span>{themeName} MODE</span>
             </div>
           </footer>
         </div>
@@ -357,7 +379,7 @@ function App() {
       {showGrid && pages.length > 0 && (
         <GridView
           pages={pages}
-          isDark={isDark}
+          isDark={theme !== 'light'}
           currentPage={currentPage}
           selectedIndex={gridSelectedIndex}
           onNavigate={(index) => setGridSelectedIndex(index)}
