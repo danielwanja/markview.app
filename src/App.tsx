@@ -380,6 +380,7 @@ function App() {
         <GridView
           pages={pages}
           isDark={theme !== 'light'}
+          theme={theme}
           currentPage={currentPage}
           selectedIndex={gridSelectedIndex}
           onNavigate={(index) => setGridSelectedIndex(index)}

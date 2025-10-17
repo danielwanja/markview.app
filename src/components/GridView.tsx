@@ -4,6 +4,7 @@ import { MarkdownRenderer } from './MarkdownRenderer';
 interface GridViewProps {
   pages: string[];
   isDark: boolean;
+  theme: 'dark' | 'light' | 'blue';
   currentPage: number;
   selectedIndex: number;
   onNavigate: (index: number) => void;
@@ -14,6 +15,7 @@ interface GridViewProps {
 export function GridView({
   pages,
   isDark,
+  theme,
   currentPage,
   selectedIndex,
   onNavigate,
@@ -99,11 +101,45 @@ export function GridView({
     return 2;
   };
 
+  const themeBg = theme === 'dark'
+    ? 'bg-black/95'
+    : theme === 'light'
+    ? 'bg-gray-50/95'
+    : 'bg-slate-900/95';
+
+  const themeTitle = theme === 'dark'
+    ? 'text-green-400'
+    : theme === 'light'
+    ? 'text-gray-800'
+    : 'text-cyan-400';
+
+  const themeTextSecondary = theme === 'dark'
+    ? 'text-green-600'
+    : theme === 'light'
+    ? 'text-gray-500'
+    : 'text-cyan-600';
+
+  const themeText = theme === 'dark'
+    ? 'text-green-400'
+    : theme === 'light'
+    ? 'text-gray-900'
+    : 'text-cyan-400';
+
+  const themePageBg = theme === 'dark'
+    ? 'bg-black'
+    : theme === 'light'
+    ? 'bg-white'
+    : 'bg-slate-900';
+
+  const themeAccent = theme === 'dark'
+    ? 'green'
+    : theme === 'light'
+    ? 'blue'
+    : 'cyan';
+
   return (
     <div
-      className={`fixed inset-0 z-50 ${
-        isDark ? 'bg-black/95' : 'bg-gray-50/95'
-      } backdrop-blur-sm overflow-auto`}
+      className={`fixed inset-0 z-50 ${themeBg} backdrop-blur-sm overflow-auto`}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -113,16 +149,12 @@ export function GridView({
       <div className="min-h-screen p-8">
         <div className="mb-6 flex items-center justify-between">
           <h2
-            className={`text-2xl font-mono font-bold ${
-              isDark ? 'text-green-400' : 'text-gray-800'
-            }`}
+            className={`text-2xl font-mono font-bold ${themeTitle}`}
           >
             ALL PAGES ({pages.length})
           </h2>
           <div
-            className={`text-sm font-mono ${
-              isDark ? 'text-green-600' : 'text-gray-500'
-            }`}
+            className={`text-sm font-mono ${themeTextSecondary}`}
           >
             <p>← → ↑ ↓ : Navigate | Enter : Select | Esc : Close</p>
           </div>
@@ -138,24 +170,20 @@ export function GridView({
               ref={index === selectedIndex ? selectedRef : null}
               className={`relative cursor-pointer transition-all duration-200 rounded-lg overflow-hidden ${
                 index === selectedIndex
-                  ? isDark
-                    ? 'ring-4 ring-green-500 scale-105 shadow-2xl shadow-green-500/50'
-                    : 'ring-4 ring-blue-500 scale-105 shadow-2xl shadow-blue-500/50'
+                  ? `ring-4 ring-${themeAccent}-500 scale-105 shadow-2xl shadow-${themeAccent}-500/50`
                   : index === currentPage
-                  ? isDark
-                    ? 'ring-2 ring-green-700'
-                    : 'ring-2 ring-blue-300'
-                  : isDark
+                  ? `ring-2 ring-${themeAccent}-${theme === 'light' ? '300' : '700'}`
+                  : theme === 'dark'
                   ? 'ring-1 ring-green-900/30 hover:ring-green-700'
-                  : 'ring-1 ring-gray-300 hover:ring-blue-300'
+                  : theme === 'light'
+                  ? 'ring-1 ring-gray-300 hover:ring-blue-300'
+                  : 'ring-1 ring-cyan-900/30 hover:ring-cyan-700'
               }`}
               onClick={() => onSelect(index)}
               onMouseEnter={() => onNavigate(index)}
             >
               <div
-                className={`aspect-[3/4] overflow-hidden ${
-                  isDark ? 'bg-black' : 'bg-white'
-                }`}
+                className={`aspect-[3/4] overflow-hidden ${themePageBg}`}
               >
                 <div className="h-full w-full scale-[0.25] origin-top-left transform">
                   <div
@@ -163,9 +191,7 @@ export function GridView({
                       width: '400%',
                       height: '400%',
                     }}
-                    className={`p-8 ${
-                      isDark ? 'bg-black text-green-400' : 'bg-white text-gray-900'
-                    }`}
+                    className={`p-8 ${themePageBg} ${themeText}`}
                   >
                     <MarkdownRenderer content={page} isDark={isDark} />
                   </div>
@@ -175,12 +201,12 @@ export function GridView({
               <div
                 className={`absolute bottom-0 left-0 right-0 px-3 py-2 text-center font-mono text-sm font-bold ${
                   index === selectedIndex
-                    ? isDark
-                      ? 'bg-green-500 text-black'
-                      : 'bg-blue-500 text-white'
-                    : isDark
+                    ? `bg-${themeAccent}-500 ${theme === 'light' ? 'text-white' : 'text-black'}`
+                    : theme === 'dark'
                     ? 'bg-black/80 text-green-400'
-                    : 'bg-white/80 text-gray-700'
+                    : theme === 'light'
+                    ? 'bg-white/80 text-gray-700'
+                    : 'bg-slate-900/80 text-cyan-400'
                 }`}
               >
                 {index + 1}
@@ -189,9 +215,7 @@ export function GridView({
               {index === currentPage && (
                 <div
                   className={`absolute top-2 right-2 px-2 py-1 rounded text-xs font-mono font-bold ${
-                    isDark
-                      ? 'bg-green-500 text-black'
-                      : 'bg-blue-500 text-white'
+                    `bg-${themeAccent}-500 ${theme === 'light' ? 'text-white' : 'text-black'}`
                   }`}
                 >
                   CURRENT
