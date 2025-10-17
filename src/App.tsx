@@ -24,10 +24,10 @@ function App() {
 
   const marginPresets = [
     { width: 'none', label: 'Off', description: 'Full width' },
-    { width: '90ch', label: '90ch', description: 'Gentle' },
+    { width: '120ch', label: '120ch', description: 'Wide' },
+    { width: '90ch', label: '90ch', description: 'Comfortable' },
     { width: '75ch', label: '75ch', description: 'Classic' },
-    { width: '66ch', label: '66ch', description: 'Denser' },
-    { width: '58ch', label: '58ch', description: 'Narrow' },
+    { width: '60ch', label: '60ch', description: 'Narrow' },
   ];
 
   useEffect(() => {
@@ -372,7 +372,7 @@ function App() {
                 <p>↑ ↓ : Scroll content</p>
                 <p>PgUp/PgDn : Scroll faster</p>
                 <p>W : Toggle theme</p>
-                <p>M : Cycle margins (Off / 90ch / 75ch / 66ch / 58ch)</p>
+                <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
                 <p>F : Fullscreen mode</p>
                 <p>H : Open help documentation</p>
                 <p>Ctrl+C : Reset application</p>
