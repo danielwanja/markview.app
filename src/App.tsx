@@ -340,7 +340,7 @@ function App() {
         <div className="flex flex-col items-center justify-center min-h-screen px-4">
           <FileText className={`w-20 h-20 mb-6 ${themeAccent}`} />
           <h1 className={`text-4xl font-mono mb-4 ${themeTitle}`}>
-            MARKVIEW
+            MARKVIEW.APP
           </h1>
 
           {isLoading ? (
@@ -397,7 +397,7 @@ function App() {
           <header className={`px-8 py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm`}>
             <div className="flex items-center justify-between">
               <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
-                MARKVIEW
+                MARKVIEW.APP
               </h1>
               <div className={`text-sm font-mono ${themeAccent}`}>
                 Page {currentPage + 1} / {pages.length}
