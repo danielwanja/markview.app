@@ -29,12 +29,16 @@ export function MarkdownRenderer({ content, isDark }: MarkdownRendererProps) {
 function parseMarkdown(md: string): string {
   let html = md;
 
-  // Code blocks with syntax highlighting
+  // Store code blocks with placeholders to protect from subsequent parsing
+  const codeBlocks: string[] = [];
   html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
     const trimmedCode = code.trim();
     const highlighted = highlightCode(trimmedCode, lang);
     const withLineNumbers = addLineNumbers(highlighted);
-    return `<pre class="code-block overflow-x-auto"><code class="language-${lang || 'text'}">${withLineNumbers}</code></pre>`;
+    const codeBlockHtml = `<pre class="code-block overflow-x-auto"><code class="language-${lang || 'text'}">${withLineNumbers}</code></pre>`;
+    const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`;
+    codeBlocks.push(codeBlockHtml);
+    return placeholder;
   });
 
   // Parse tables before other inline parsing
@@ -78,6 +82,11 @@ function parseMarkdown(md: string): string {
 
   // Line breaks
   html = html.replace(/\n\n/g, '</p><p class="my-4 leading-relaxed">');
+
+  // Restore code blocks from placeholders
+  codeBlocks.forEach((block, index) => {
+    html = html.replace(`__CODE_BLOCK_${index}__`, block);
+  });
 
   return html;
 }
