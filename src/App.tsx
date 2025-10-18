@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Menu, X, ChevronLeft, ChevronRight, Grid3x3, Home, ArrowLeft, ArrowRight, Sun, Moon, Maximize, HelpCircle, RotateCcw, Settings } from 'lucide-react';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
 import { handleZipFile, handleFolderDrop, handleSingleFile, resolveImageReferences } from './utils/fileHandler';
@@ -20,7 +20,14 @@ function App() {
   const [markdownFiles, setMarkdownFiles] = useState<Array<{name: string; content: string; path: string}>>([]);
   const [marginIndex, setMarginIndex] = useState(0);
   const [showMarginNotification, setShowMarginNotification] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showMobileHelp, setShowMobileHelp] = useState(false);
+  const [toolbarVisible, setToolbarVisible] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number>(0);
+  const touchStartY = useRef<number>(0);
+  const lastScrollY = useRef<number>(0);
 
   const marginPresets = [
     { width: 'none', label: 'Off', description: 'Full width' },
@@ -225,6 +232,54 @@ function App() {
     }
   }, [showMarginNotification]);
 
+  useEffect(() => {
+    const checkMobile = () => {
+      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      const isSmallScreen = window.innerWidth < 1024;
+      setIsMobile(isTouchDevice && isSmallScreen);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!isMobile || pages.length === 0) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!isMobile || pages.length === 0) return;
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+    const diffX = touchStartX.current - touchEndX;
+    const diffY = touchStartY.current - touchEndY;
+
+    const minSwipeDistance = 50;
+
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > minSwipeDistance) {
+      if (diffX > 0 && currentPage < pages.length - 1) {
+        setCurrentPage(prev => prev + 1);
+        setScrollY(0);
+      } else if (diffX < 0 && currentPage > 0) {
+        setCurrentPage(prev => prev - 1);
+        setScrollY(0);
+      }
+    } else if (Math.abs(diffY) > minSwipeDistance) {
+      const scrollAmount = diffY > 0 ? 100 : -100;
+      setScrollY(prev => Math.max(0, prev + scrollAmount));
+
+      if (diffY > 0 && !toolbarVisible) {
+        setToolbarVisible(true);
+      } else if (diffY < 0 && toolbarVisible) {
+        setToolbarVisible(false);
+      }
+    }
+  };
+
   const isDark = theme === 'dark' || theme === 'blue';
   const themeClasses = theme === 'dark'
     ? 'bg-black text-green-400'
@@ -362,22 +417,56 @@ function App() {
             </div>
           ) : (
             <>
-              <p className={`text-lg font-mono text-center max-w-md ${themeAccent}/70`}>
-                Drop a markdown file, folder, or ZIP archive to begin
+              <p className={`text-lg font-mono text-center max-w-md px-4 ${themeAccent}/70`}>
+                {isMobile ? 'Upload a markdown file or use the URL method below' : 'Drop a markdown file, folder, or ZIP archive to begin'}
               </p>
-              <div className={`mt-8 text-sm font-mono space-y-1 ${themeTextSecondary}`}>
-                <p>← → Space : Navigate pages</p>
-                <p>Home : First page | End : Last page</p>
-                <p>Esc : Grid view</p>
-                <p>↑ ↓ : Scroll content</p>
-                <p>PgUp/PgDn : Scroll faster</p>
-                <p>W : Toggle theme</p>
-                <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
-                <p>F : Fullscreen mode</p>
-                <p>H : Open help documentation</p>
-                <p>Ctrl+C : Reset application</p>
-              </div>
-              <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl ${themeInfoBg}`}>
+
+              {isMobile && (
+                <label className={`mt-6 px-6 py-3 rounded-lg border-2 ${themeBorder} ${themeAccent} cursor-pointer hover:opacity-80 transition-opacity font-mono text-sm font-bold`}>
+                  <input
+                    type="file"
+                    accept=".md,.markdown,.zip"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        if (file.name.endsWith('.zip')) {
+                          handleZipFile(file, setPages, setImages, setMarkdownFiles, setCurrentPage, setError);
+                        } else {
+                          handleSingleFile(file, setContent, setPages, setCurrentPage, setError);
+                        }
+                      }
+                    }}
+                  />
+                  Choose File
+                </label>
+              )}
+
+              {isMobile ? (
+                <div className={`mt-8 text-sm font-mono space-y-2 px-4 ${themeTextSecondary}`}>
+                  <p className={`font-bold ${themeTitle}`}>Touch Gestures:</p>
+                  <p>Swipe Left/Right : Navigate pages</p>
+                  <p>Swipe Up/Down : Scroll content</p>
+                  <p>Bottom Toolbar : Quick navigation</p>
+                  <p>Menu (☰) : Settings & options</p>
+                  <p>Grid Icon : View all pages</p>
+                </div>
+              ) : (
+                <div className={`mt-8 text-sm font-mono space-y-1 ${themeTextSecondary}`}>
+                  <p>← → Space : Navigate pages</p>
+                  <p>Home : First page | End : Last page</p>
+                  <p>Esc : Grid view</p>
+                  <p>↑ ↓ : Scroll content</p>
+                  <p>PgUp/PgDn : Scroll faster</p>
+                  <p>W : Toggle theme</p>
+                  <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
+                  <p>F : Fullscreen mode</p>
+                  <p>H : Open help documentation</p>
+                  <p>Ctrl+C : Reset application</p>
+                </div>
+              )}
+
+              <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl mx-4 ${themeInfoBg}`}>
                 <p className="font-mono text-sm font-bold mb-2">Load from URL:</p>
                 <p className="font-mono text-xs break-all">
                   {window.location.origin}/@/&lt;file-url&gt;
@@ -393,21 +482,43 @@ function App() {
           )}
         </div>
       ) : (
-        <div className="flex flex-col h-screen">
-          <header className={`px-8 py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm`}>
-            <div className="flex items-center justify-between">
-              <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
-                MARKVIEW.APP
-              </h1>
-              <div className={`text-sm font-mono ${themeAccent}`}>
-                Page {currentPage + 1} / {pages.length}
+        <div
+          className="flex flex-col h-screen"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <header className={`px-4 md:px-8 py-3 md:py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm ${isMobile ? 'flex items-center justify-between' : ''}`}>
+            {isMobile ? (
+              <>
+                <button
+                  onClick={() => setShowMobileMenu(true)}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity`}
+                  aria-label="Menu"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+                <h1 className={`text-lg font-mono font-bold ${themeTitle}`}>
+                  MARKVIEW.APP
+                </h1>
+                <div className={`text-xs font-mono ${themeAccent}`}>
+                  {currentPage + 1}/{pages.length}
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center justify-between">
+                <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
+                  MARKVIEW.APP
+                </h1>
+                <div className={`text-sm font-mono ${themeAccent}`}>
+                  Page {currentPage + 1} / {pages.length}
+                </div>
               </div>
-            </div>
+            )}
           </header>
 
           <main className="flex-1 overflow-hidden" ref={contentRef}>
             <div
-              className="h-full px-8 py-8 overflow-hidden flex justify-center"
+              className="h-full px-4 md:px-8 py-4 md:py-8 overflow-hidden flex justify-center"
               style={{ transform: `translateY(-${scrollY}px)` }}
             >
               <div
@@ -424,12 +535,84 @@ function App() {
             </div>
           </main>
 
-          <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
-            <div className="flex justify-between items-center">
-              <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
-              <span>{themeName} MODE</span>
+          {!isMobile && (
+            <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
+              <div className="flex justify-between items-center">
+                <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
+                <span>{themeName} MODE</span>
+              </div>
+            </footer>
+          )}
+
+          {isMobile && toolbarVisible && (
+            <div className={`fixed bottom-0 left-0 right-0 border-t ${themeBorder} ${themeBg} backdrop-blur-md transition-transform duration-300 ${toolbarVisible ? 'translate-y-0' : 'translate-y-full'}`}>
+              <div className="flex items-center justify-around px-4 py-3">
+                <button
+                  onClick={() => {
+                    if (currentPage > 0) {
+                      setCurrentPage(0);
+                      setScrollY(0);
+                    }
+                  }}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
+                  disabled={currentPage === 0}
+                  aria-label="First page"
+                >
+                  <Home className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (currentPage > 0) {
+                      setCurrentPage(prev => prev - 1);
+                      setScrollY(0);
+                    }
+                  }}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
+                  disabled={currentPage === 0}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  onClick={() => {
+                    setGridSelectedIndex(currentPage);
+                    setSavedPageBeforeGrid(currentPage);
+                    setShowGrid(true);
+                  }}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity`}
+                  aria-label="Grid view"
+                >
+                  <Grid3x3 className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (currentPage < pages.length - 1) {
+                      setCurrentPage(prev => prev + 1);
+                      setScrollY(0);
+                    }
+                  }}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
+                  disabled={currentPage === pages.length - 1}
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (currentPage < pages.length - 1) {
+                      setCurrentPage(pages.length - 1);
+                      setScrollY(0);
+                    }
+                  }}
+                  className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
+                  disabled={currentPage === pages.length - 1}
+                  aria-label="Last page"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
             </div>
-          </footer>
+          )}
 
           {showMarginNotification && (
             <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 animate-in fade-in duration-200">
@@ -443,6 +626,138 @@ function App() {
                 <p className={`text-sm font-mono mt-1 ${themeAccent}/70`}>
                   {marginPresets[marginIndex].description} — press M again
                 </p>
+              </div>
+            </div>
+          )}
+
+          {isMobile && showMobileMenu && (
+            <div className="fixed inset-0 z-50 flex items-end md:items-center md:justify-center">
+              <div
+                className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                onClick={() => setShowMobileMenu(false)}
+              />
+              <div className={`relative w-full md:w-96 rounded-t-2xl md:rounded-2xl ${themeBg} border-t md:border ${themeBorder} p-6 max-h-[80vh] overflow-y-auto`}>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className={`text-xl font-mono font-bold ${themeTitle}`}>Settings</h2>
+                  <button
+                    onClick={() => setShowMobileMenu(false)}
+                    className={`p-2 rounded ${themeAccent} hover:opacity-80`}
+                    aria-label="Close menu"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <button
+                    onClick={() => {
+                      setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
+                      setShowMobileMenu(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
+                  >
+                    <span className={`font-mono ${themeTitle}`}>Theme</span>
+                    <span className={`font-mono text-sm ${themeAccent}`}>{themeName}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setMarginIndex((prev) => (prev + 1) % marginPresets.length);
+                      setShowMarginNotification(true);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
+                  >
+                    <span className={`font-mono ${themeTitle}`}>Margins</span>
+                    <span className={`font-mono text-sm ${themeAccent}`}>{marginPresets[marginIndex].label}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                      } else {
+                        document.documentElement.requestFullscreen();
+                      }
+                      setShowMobileMenu(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
+                  >
+                    <span className={`font-mono ${themeTitle}`}>Fullscreen</span>
+                    <Maximize className={`w-5 h-5 ${themeAccent}`} />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowMobileMenu(false);
+                      setShowMobileHelp(true);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
+                  >
+                    <span className={`font-mono ${themeTitle}`}>Help</span>
+                    <HelpCircle className={`w-5 h-5 ${themeAccent}`} />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setPages([]);
+                      setCurrentPage(0);
+                      setContent('');
+                      setScrollY(0);
+                      setImages(new Map());
+                      setMarkdownFiles([]);
+                      setError('');
+                      setShowMobileMenu(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
+                  >
+                    <span className={`font-mono ${themeTitle}`}>Reset</span>
+                    <RotateCcw className={`w-5 h-5 ${themeAccent}`} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isMobile && showMobileHelp && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                onClick={() => setShowMobileHelp(false)}
+              />
+              <div className={`relative w-full max-w-lg rounded-2xl ${themeBg} border ${themeBorder} p-6 max-h-[80vh] overflow-y-auto`}>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className={`text-xl font-mono font-bold ${themeTitle}`}>Touch Gestures</h2>
+                  <button
+                    onClick={() => setShowMobileHelp(false)}
+                    className={`p-2 rounded ${themeAccent} hover:opacity-80`}
+                    aria-label="Close help"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className={`space-y-4 font-mono text-sm ${themeTextSecondary}`}>
+                  <div>
+                    <p className={`font-bold mb-1 ${themeTitle}`}>Swipe Left/Right</p>
+                    <p>Navigate to next/previous page</p>
+                  </div>
+                  <div>
+                    <p className={`font-bold mb-1 ${themeTitle}`}>Swipe Up/Down</p>
+                    <p>Scroll content up/down</p>
+                  </div>
+                  <div>
+                    <p className={`font-bold mb-1 ${themeTitle}`}>Bottom Toolbar</p>
+                    <p>Quick access to navigation and grid view</p>
+                  </div>
+                  <div>
+                    <p className={`font-bold mb-1 ${themeTitle}`}>Menu Button (Top Left)</p>
+                    <p>Access theme, margins, fullscreen, and reset</p>
+                  </div>
+                  <div>
+                    <p className={`font-bold mb-1 ${themeTitle}`}>Grid View</p>
+                    <p>Tap grid icon to see all pages at once</p>
+                  </div>
+                </div>
               </div>
             </div>
           )}
