@@ -477,9 +477,9 @@ function App() {
                 <p className="font-mono text-xs mt-1">
                   Example: <a
                     href="https://markview.app/@/https://n-so.com/assets/markview/user-guide.zip"
-                    className={`${themeAccent} hover:opacity-80 underline transition-opacity`}
+                    className={`${themeAccent} hover:opacity-80 underline transition-opacity break-all`}
                   >
-                    Try User Guide
+                    https://markview.app/@/https://n-so.com/assets/markview/user-guide.zip
                   </a>
                 </p>
               </div>
