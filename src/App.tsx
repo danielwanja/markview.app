@@ -483,6 +483,15 @@ function App() {
                   </a>
                 </p>
               </div>
+
+              <footer className={`mt-12 mb-6 text-center font-mono text-xs ${themeTextSecondary}`}>
+                by <a
+                  href="https://n-so.com/"
+                  className={`${themeAccent} hover:opacity-80 underline transition-opacity`}
+                >
+                  Nouvelles Solutions, Inc.
+                </a>
+              </footer>
             </>
           )}
         </div>
