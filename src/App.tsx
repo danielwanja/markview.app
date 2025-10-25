@@ -545,6 +545,7 @@ function App() {
                 <MarkdownRenderer
                   content={pages[currentPage]}
                   isDark={isDark}
+                  theme={theme}
                 />
               </div>
             </div>

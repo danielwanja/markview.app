@@ -4,9 +4,10 @@ import { highlightCode, addLineNumbers } from '../utils/syntaxHighlighter';
 interface MarkdownRendererProps {
   content: string;
   isDark: boolean;
+  theme?: 'dark' | 'light' | 'blue';
 }
 
-export function MarkdownRenderer({ content, isDark }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, isDark, theme = 'dark' }: MarkdownRendererProps) {
   const [html, setHtml] = useState<string>('');
 
   useEffect(() => {
@@ -14,13 +15,15 @@ export function MarkdownRenderer({ content, isDark }: MarkdownRendererProps) {
     setHtml(parsed);
   }, [content]);
 
+  const themeClasses = theme === 'dark'
+    ? 'prose-invert prose-headings:text-green-400 prose-p:text-green-500 prose-strong:text-green-300 prose-code:text-green-300 prose-a:text-green-400 prose-table:border-green-700'
+    : theme === 'light'
+    ? 'prose-headings:text-gray-900 prose-p:text-gray-700 prose-strong:text-gray-900 prose-code:text-gray-800 prose-a:text-blue-600 prose-table:border-gray-300'
+    : 'prose-invert prose-headings:text-cyan-400 prose-p:text-cyan-500 prose-strong:text-cyan-300 prose-code:text-cyan-300 prose-a:text-cyan-400 prose-table:border-cyan-700';
+
   return (
     <div
-      className={`prose prose-lg max-w-none font-mono ${
-        isDark
-          ? 'prose-invert prose-headings:text-green-400 prose-p:text-green-500 prose-strong:text-green-300 prose-code:text-green-300 prose-a:text-green-400 prose-table:border-green-700'
-          : 'prose-headings:text-gray-900 prose-p:text-gray-700 prose-strong:text-gray-900 prose-code:text-gray-800 prose-a:text-blue-600 prose-table:border-gray-300'
-      }`}
+      className={`prose prose-lg max-w-none font-mono ${themeClasses}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
