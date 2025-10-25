@@ -532,7 +532,7 @@ function App() {
 
           <main className="flex-1 overflow-hidden" ref={contentRef}>
             <div
-              className="h-full px-4 md:px-8 py-4 md:py-8 overflow-hidden flex justify-center"
+              className="px-4 md:px-8 py-4 md:py-8 flex justify-center"
               style={{ transform: `translateY(-${scrollY}px)` }}
             >
               <div
