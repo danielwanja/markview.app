@@ -465,7 +465,8 @@ function App() {
                   <p>Esc : Grid view</p>
                   <p>↑ ↓ : Scroll content</p>
                   <p>PgUp/PgDn : Scroll faster</p>
-                  <p>W : Toggle theme</p>
+                  <p>T : Toggle theme</p>
+                  <p>W : Wrap code</p>
                   <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
                   <p>F : Fullscreen mode</p>
                   <p>H : Open help documentation</p>
