@@ -293,3 +293,58 @@ body:has(.bg-slate-900) .hljs-template-variable,
 body:has(.bg-slate-900) .hljs-template-tag {
   color: #67e8f9;
 }
+
+/* Custom Scrollbar Styling */
+/* Dark Theme */
+.bg-black main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-black main::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.bg-black main::-webkit-scrollbar-thumb {
+  background: rgba(34, 197, 94, 0.3);
+  border-radius: 6px;
+}
+
+.bg-black main::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 197, 94, 0.5);
+}
+
+/* Light Theme */
+.bg-gray-50 main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-gray-50 main::-webkit-scrollbar-track {
+  background: rgba(243, 244, 246, 0.5);
+}
+
+.bg-gray-50 main::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.3);
+  border-radius: 6px;
+}
+
+.bg-gray-50 main::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.5);
+}
+
+/* Blue/Cyan Theme */
+.bg-slate-900 main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-slate-900 main::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.bg-slate-900 main::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 6px;
+}
+
+.bg-slate-900 main::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.5);
+}

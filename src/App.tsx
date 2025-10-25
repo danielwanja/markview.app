@@ -333,19 +333,11 @@ function App() {
   }, [currentPage]);
 
   useEffect(() => {
-    const handleWheel = (e: WheelEvent) => {
-      if (pages.length === 0 || showGrid) return;
-
-      e.preventDefault();
-      setScrollY(prev => Math.max(0, prev + e.deltaY));
-    };
-
     const mainElement = contentRef.current;
     if (mainElement) {
-      mainElement.addEventListener('wheel', handleWheel, { passive: false });
-      return () => mainElement.removeEventListener('wheel', handleWheel);
+      mainElement.scrollTop = scrollY;
     }
-  }, [pages.length, showGrid]);
+  }, [scrollY]);
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
@@ -545,11 +537,8 @@ function App() {
             )}
           </header>
 
-          <main className="flex-1 overflow-hidden" ref={contentRef}>
-            <div
-              className="px-4 md:px-8 py-4 md:py-8 flex justify-center"
-              style={{ transform: `translateY(-${scrollY}px)` }}
-            >
+          <main className="flex-1 overflow-y-auto overflow-x-hidden" ref={contentRef}>
+            <div className="px-4 md:px-8 py-4 md:py-8 flex justify-center">
               <div
                 className="w-full"
                 style={{
