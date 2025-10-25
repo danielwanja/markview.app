@@ -332,6 +332,21 @@ function App() {
     setScrollY(0);
   }, [currentPage]);
 
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      if (pages.length === 0 || showGrid) return;
+
+      e.preventDefault();
+      setScrollY(prev => Math.max(0, prev + e.deltaY));
+    };
+
+    const mainElement = contentRef.current;
+    if (mainElement) {
+      mainElement.addEventListener('wheel', handleWheel, { passive: false });
+      return () => mainElement.removeEventListener('wheel', handleWheel);
+    }
+  }, [pages.length, showGrid]);
+
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsLoading(true);
