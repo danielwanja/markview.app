@@ -10,7 +10,6 @@ function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const [pages, setPages] = useState<string[]>([]);
   const [theme, setTheme] = useState<'dark' | 'light' | 'blue'>('dark');
-  const [codeWrap, setCodeWrap] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [gridSelectedIndex, setGridSelectedIndex] = useState(0);
   const [savedPageBeforeGrid, setSavedPageBeforeGrid] = useState(0);
@@ -185,10 +184,8 @@ function App() {
         setGridSelectedIndex(currentPage);
         setSavedPageBeforeGrid(currentPage);
         setShowGrid(true);
-      } else if (e.key === 't') {
-        setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
       } else if (e.key === 'w') {
-        setCodeWrap(prev => !prev);
+        setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
       } else if (e.key === 'ArrowLeft' && currentPage > 0) {
         setCurrentPage(prev => prev - 1);
       } else if (e.key === 'ArrowRight' && currentPage < pages.length - 1) {
@@ -549,7 +546,6 @@ function App() {
                   content={pages[currentPage]}
                   isDark={isDark}
                   theme={theme}
-                  codeWrap={codeWrap}
                 />
               </div>
             </div>
@@ -558,11 +554,8 @@ function App() {
           {!isMobile && (
             <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
               <div className="flex justify-between items-center">
-                <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | T : Theme | W : Wrap Code | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
-                <div className="flex items-center gap-4">
-                  <span>{themeName} MODE</span>
-                  {codeWrap && <span className={`${themeAccent} font-bold`}>WRAP ON</span>}
-                </div>
+                <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | W : Theme | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
+                <span>{themeName} MODE</span>
               </div>
             </footer>
           )}
@@ -677,17 +670,6 @@ function App() {
                   >
                     <span className={`font-mono ${themeTitle}`}>Theme</span>
                     <span className={`font-mono text-sm ${themeAccent}`}>{themeName}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setCodeWrap(prev => !prev);
-                      setShowMobileMenu(false);
-                    }}
-                    className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeBorder} hover:opacity-80 transition-opacity`}
-                  >
-                    <span className={`font-mono ${themeTitle}`}>Wrap Code</span>
-                    <span className={`font-mono text-sm ${themeAccent}`}>{codeWrap ? 'ON' : 'OFF'}</span>
                   </button>
 
                   <button
