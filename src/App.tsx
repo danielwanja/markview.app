@@ -321,7 +321,7 @@ function App() {
     ? 'bg-green-950/20 border-green-700/30 text-green-500/70'
     : theme === 'light'
     ? 'bg-blue-50 border-blue-200 text-gray-700'
-    : 'bg-cyan-950/20 border-cyan-700/30 text-cyan-500/70';
+    : 'bg-cyan-950/20 border-cyan-700/30 text-cyan-400/70';
   const themeTitle = theme === 'dark'
     ? 'text-green-400'
     : theme === 'light'
