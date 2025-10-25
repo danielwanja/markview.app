@@ -32,6 +32,23 @@
     display: block;
     line-height: 1.4;
   }
+
+  /* Code wrapping styles - only applied when enabled */
+  .code-wrap-enabled .prose pre code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .code-wrap-enabled .code-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Default: code blocks don't wrap */
+  .prose pre code {
+    white-space: pre;
+    overflow-x: auto;
+  }
 }
 
 /* Syntax Highlighting Colors - Dark Theme */
