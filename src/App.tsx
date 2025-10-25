@@ -152,7 +152,7 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showGrid) {
+      if (showGrid || pages.length === 0) {
         return;
       }
 
@@ -221,7 +221,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, pages.length, showGrid, marginPresets.length]);
+  }, [currentPage, pages.length, showGrid]);
 
   useEffect(() => {
     if (showMarginNotification) {
