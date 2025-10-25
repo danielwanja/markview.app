@@ -140,12 +140,10 @@ function App() {
       const pageArray = splitIntoPages(resolvedContent);
       setPages(pageArray);
       setCurrentPage(0);
-      setScrollY(0);
     } else if (content) {
       const pageArray = splitIntoPages(content);
       setPages(pageArray);
       setCurrentPage(0);
-      setScrollY(0);
     }
   }, [content, markdownFiles, images]);
 
@@ -174,7 +172,6 @@ function App() {
         setContent('');
         setPages([]);
         setCurrentPage(0);
-        setScrollY(0);
         setImages(new Map());
         setMarkdownFiles([]);
         setError('');
@@ -271,14 +268,10 @@ function App() {
     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > minSwipeDistance) {
       if (diffX > 0 && currentPage < pages.length - 1) {
         setCurrentPage(prev => prev + 1);
-        setScrollY(0);
       } else if (diffX < 0 && currentPage > 0) {
         setCurrentPage(prev => prev - 1);
-        setScrollY(0);
       }
     } else if (Math.abs(diffY) > minSwipeDistance) {
-      const scrollAmount = diffY > 0 ? 100 : -100;
-      setScrollY(prev => Math.max(0, prev + scrollAmount));
 
       if (diffY > 0 && !toolbarVisible) {
         setToolbarVisible(true);
@@ -573,7 +566,6 @@ function App() {
                   onClick={() => {
                     if (currentPage > 0) {
                       setCurrentPage(0);
-                      setScrollY(0);
                     }
                   }}
                   className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
@@ -586,7 +578,6 @@ function App() {
                   onClick={() => {
                     if (currentPage > 0) {
                       setCurrentPage(prev => prev - 1);
-                      setScrollY(0);
                     }
                   }}
                   className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
@@ -610,7 +601,6 @@ function App() {
                   onClick={() => {
                     if (currentPage < pages.length - 1) {
                       setCurrentPage(prev => prev + 1);
-                      setScrollY(0);
                     }
                   }}
                   className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
@@ -623,7 +613,6 @@ function App() {
                   onClick={() => {
                     if (currentPage < pages.length - 1) {
                       setCurrentPage(pages.length - 1);
-                      setScrollY(0);
                     }
                   }}
                   className={`p-2 rounded ${themeAccent} hover:opacity-80 transition-opacity disabled:opacity-30`}
@@ -724,7 +713,6 @@ function App() {
                       setPages([]);
                       setCurrentPage(0);
                       setContent('');
-                      setScrollY(0);
                       setImages(new Map());
                       setMarkdownFiles([]);
                       setError('');
@@ -796,12 +784,10 @@ function App() {
           onNavigate={(index) => setGridSelectedIndex(index)}
           onSelect={(index) => {
             setCurrentPage(index);
-            setScrollY(0);
             setShowGrid(false);
           }}
           onClose={() => {
             setCurrentPage(savedPageBeforeGrid);
-            setScrollY(0);
             setShowGrid(false);
           }}
         />
