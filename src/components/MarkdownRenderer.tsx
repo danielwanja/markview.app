@@ -5,9 +5,10 @@ interface MarkdownRendererProps {
   content: string;
   isDark: boolean;
   theme?: 'dark' | 'light' | 'blue';
+  codeWrap?: boolean;
 }
 
-export function MarkdownRenderer({ content, isDark, theme = 'dark' }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, isDark, theme = 'dark', codeWrap = false }: MarkdownRendererProps) {
   const [html, setHtml] = useState<string>('');
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function MarkdownRenderer({ content, isDark, theme = 'dark' }: MarkdownRe
 
   return (
     <div
-      className={`prose prose-lg max-w-none font-mono ${themeClasses}`}
+      className={`prose prose-lg max-w-none font-mono ${themeClasses} ${codeWrap ? 'code-wrap-enabled' : ''}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
