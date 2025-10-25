@@ -212,10 +212,16 @@ function App() {
         }
       } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
-        setScrollY(prev => prev + (e.key === 'PageDown' ? 400 : 100));
+        const mainElement = contentRef.current;
+        if (mainElement) {
+          const maxScroll = mainElement.scrollHeight - mainElement.clientHeight;
+          const scrollAmount = e.key === 'PageDown' ? 400 : 100;
+          setScrollY(prev => Math.min(maxScroll, prev + scrollAmount));
+        }
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
-        setScrollY(prev => Math.max(0, prev - (e.key === 'PageUp' ? 400 : 100)));
+        const scrollAmount = e.key === 'PageUp' ? 400 : 100;
+        setScrollY(prev => Math.max(0, prev - scrollAmount));
       }
     };
 
@@ -335,7 +341,10 @@ function App() {
   useEffect(() => {
     const mainElement = contentRef.current;
     if (mainElement) {
-      mainElement.scrollTop = scrollY;
+      mainElement.scrollTo({
+        top: scrollY,
+        behavior: 'smooth'
+      });
     }
   }, [scrollY]);
 
