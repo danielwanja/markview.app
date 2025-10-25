@@ -10,7 +10,6 @@ function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const [pages, setPages] = useState<string[]>([]);
   const [theme, setTheme] = useState<'dark' | 'light' | 'blue'>('dark');
-  const [scrollY, setScrollY] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
   const [gridSelectedIndex, setGridSelectedIndex] = useState(0);
   const [savedPageBeforeGrid, setSavedPageBeforeGrid] = useState(0);
@@ -192,36 +191,39 @@ function App() {
         setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
       } else if (e.key === 'ArrowLeft' && currentPage > 0) {
         setCurrentPage(prev => prev - 1);
-        setScrollY(0);
       } else if (e.key === 'ArrowRight' && currentPage < pages.length - 1) {
         setCurrentPage(prev => prev + 1);
-        setScrollY(0);
       } else if (e.key === 'Home') {
         e.preventDefault();
         setCurrentPage(0);
-        setScrollY(0);
       } else if (e.key === 'End') {
         e.preventDefault();
         setCurrentPage(pages.length - 1);
-        setScrollY(0);
       } else if (e.key === ' ') {
         e.preventDefault();
         if (currentPage < pages.length - 1) {
           setCurrentPage(prev => prev + 1);
-          setScrollY(0);
         }
       } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
         const mainElement = contentRef.current;
         if (mainElement) {
-          const maxScroll = mainElement.scrollHeight - mainElement.clientHeight;
-          const scrollAmount = e.key === 'PageDown' ? 400 : 100;
-          setScrollY(prev => Math.min(maxScroll, prev + scrollAmount));
+          const scrollAmount = e.key === 'PageDown' ? mainElement.clientHeight * 0.9 : 100;
+          mainElement.scrollBy({
+            top: scrollAmount,
+            behavior: 'smooth'
+          });
         }
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
-        const scrollAmount = e.key === 'PageUp' ? 400 : 100;
-        setScrollY(prev => Math.max(0, prev - scrollAmount));
+        const mainElement = contentRef.current;
+        if (mainElement) {
+          const scrollAmount = e.key === 'PageUp' ? mainElement.clientHeight * 0.9 : 100;
+          mainElement.scrollBy({
+            top: -scrollAmount,
+            behavior: 'smooth'
+          });
+        }
       }
     };
 
@@ -335,18 +337,11 @@ function App() {
   const themeName = theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'BLUE';
 
   useEffect(() => {
-    setScrollY(0);
-  }, [currentPage]);
-
-  useEffect(() => {
     const mainElement = contentRef.current;
     if (mainElement) {
-      mainElement.scrollTo({
-        top: scrollY,
-        behavior: 'smooth'
-      });
+      mainElement.scrollTop = 0;
     }
-  }, [scrollY]);
+  }, [currentPage]);
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
