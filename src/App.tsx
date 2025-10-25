@@ -10,6 +10,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState(0);
   const [pages, setPages] = useState<string[]>([]);
   const [theme, setTheme] = useState<'dark' | 'light' | 'blue'>('dark');
+  const [scrollY, setScrollY] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
   const [gridSelectedIndex, setGridSelectedIndex] = useState(0);
   const [savedPageBeforeGrid, setSavedPageBeforeGrid] = useState(0);
@@ -151,7 +152,7 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showGrid || pages.length === 0) {
+      if (showGrid) {
         return;
       }
 
@@ -191,45 +192,36 @@ function App() {
         setTheme(prev => prev === 'dark' ? 'light' : prev === 'light' ? 'blue' : 'dark');
       } else if (e.key === 'ArrowLeft' && currentPage > 0) {
         setCurrentPage(prev => prev - 1);
+        setScrollY(0);
       } else if (e.key === 'ArrowRight' && currentPage < pages.length - 1) {
         setCurrentPage(prev => prev + 1);
+        setScrollY(0);
       } else if (e.key === 'Home') {
         e.preventDefault();
         setCurrentPage(0);
+        setScrollY(0);
       } else if (e.key === 'End') {
         e.preventDefault();
         setCurrentPage(pages.length - 1);
+        setScrollY(0);
       } else if (e.key === ' ') {
         e.preventDefault();
         if (currentPage < pages.length - 1) {
           setCurrentPage(prev => prev + 1);
+          setScrollY(0);
         }
       } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
-        const mainElement = contentRef.current;
-        if (mainElement) {
-          const scrollAmount = e.key === 'PageDown' ? mainElement.clientHeight * 0.9 : 100;
-          mainElement.scrollBy({
-            top: scrollAmount,
-            behavior: 'smooth'
-          });
-        }
+        setScrollY(prev => prev + (e.key === 'PageDown' ? 400 : 100));
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
-        const mainElement = contentRef.current;
-        if (mainElement) {
-          const scrollAmount = e.key === 'PageUp' ? mainElement.clientHeight * 0.9 : 100;
-          mainElement.scrollBy({
-            top: -scrollAmount,
-            behavior: 'smooth'
-          });
-        }
+        setScrollY(prev => Math.max(0, prev - (e.key === 'PageUp' ? 400 : 100)));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, pages.length, showGrid]);
+  }, [currentPage, pages.length, showGrid, marginPresets.length]);
 
   useEffect(() => {
     if (showMarginNotification) {
@@ -337,10 +329,7 @@ function App() {
   const themeName = theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'BLUE';
 
   useEffect(() => {
-    const mainElement = contentRef.current;
-    if (mainElement) {
-      mainElement.scrollTop = 0;
-    }
+    setScrollY(0);
   }, [currentPage]);
 
   const handleDrop = async (e: React.DragEvent) => {
@@ -541,8 +530,11 @@ function App() {
             )}
           </header>
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden" ref={contentRef}>
-            <div className="px-4 md:px-8 py-4 md:py-8 flex justify-center">
+          <main className="flex-1 overflow-hidden" ref={contentRef}>
+            <div
+              className="h-full px-4 md:px-8 py-4 md:py-8 overflow-hidden flex justify-center"
+              style={{ transform: `translateY(-${scrollY}px)` }}
+            >
               <div
                 className="w-full"
                 style={{

@@ -66,14 +66,10 @@ function parseMarkdown(md: string): string {
   // Links
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="underline hover:no-underline">$1</a>');
 
-  // Lists - convert markdown list items to <li> tags
+  // Lists
   html = html.replace(/^\* (.+)$/gim, '<li class="ml-4">$1</li>');
   html = html.replace(/^- (.+)$/gim, '<li class="ml-4">$1</li>');
-
-  // Wrap consecutive <li> tags in <ul>
-  html = html.replace(/(<li class="ml-4">.*?<\/li>\s*)+/gs, match => {
-    return `<ul class="list-disc list-inside my-4 space-y-2">${match}</ul>`;
-  });
+  html = html.replace(/(<li.*<\/li>)/s, '<ul class="list-disc list-inside my-4 space-y-2">$1</ul>');
 
   // Ordered lists
   html = html.replace(/^\d+\. (.+)$/gim, '<li class="ml-4">$1</li>');
