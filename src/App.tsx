@@ -168,7 +168,23 @@ function App() {
       } else if (e.key === 'h') {
         e.preventDefault();
         window.open('https://markview.app/@/https://n-so.com/assets/markview/user-guide.zip', '_blank');
-      } else if (e.key === 'c' && (e.ctrlKey || e.metaKey)) {
+      } else if (e.key === 'c' && e.ctrlKey && !e.metaKey) {
+        // CROSS-PLATFORM CTRL+C DETECTION
+        // ================================
+        // This checks for Ctrl+C on all platforms (Windows, Mac, Linux)
+        //
+        // Key Detection Logic:
+        // - e.ctrlKey: True when Control key is pressed (all platforms)
+        // - e.metaKey: True when Command key is pressed on Mac, Windows key on Windows
+        // - !e.metaKey: Ensures we DON'T trigger on Cmd+C (Mac's copy shortcut)
+        //
+        // Why this works:
+        // - Windows/Linux: Ctrl+C → ctrlKey=true, metaKey=false ✓ RESET
+        // - Mac: Ctrl+C → ctrlKey=true, metaKey=false ✓ RESET
+        // - Mac: Cmd+C → ctrlKey=false, metaKey=true ✗ NO RESET (allows normal copy)
+        //
+        // This ensures Cmd+C on Mac functions normally for copying text
+        // while Ctrl+C correctly resets the application on all platforms
         e.preventDefault();
         setContent('');
         setPages([]);
