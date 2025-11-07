@@ -69,87 +69,47 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
     setIsGenerating(true);
 
     try {
-      const prompt = `Create a professional presentation with exactly ${formData.numberOfSlides} slides about: ${formData.topic}
+      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-slides`;
 
-Target Audience: ${formData.targetAudience}
-Tone: ${formData.tone}
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({
+          action: 'generate',
+          provider: selectedProvider,
+          model: selectedModel,
+          apiKey: apiKeys[selectedProvider],
+          presentationRequest: formData,
+        }),
+      });
 
-Key Points to Cover:
-${formData.keyPoints.filter(p => p.trim()).map((p, i) => `${i + 1}. ${p}`).join('\n')}
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate slides');
+      }
 
-Format each slide as markdown with the following structure:
-- Use "# Slide Title" for the slide title
-- Use bullet points or paragraphs for content
-- Add speaker notes at the end with "**Speaker Notes:**"
-- Separate each slide with "---"
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let slides = '';
 
-Make the presentation ${formData.includeExamples ? 'include relevant examples and' : ''} engaging and well-structured. Start with a title slide and end with a conclusion/call-to-action slide.`;
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
+          const chunk = decoder.decode(value, { stream: true });
+          slides += chunk;
+          setGeneratedSlides(slides);
+        }
+      }
 
-      const mockSlides = `# ${formData.topic}
-*A Comprehensive Overview*
-
-**Speaker Notes:** Welcome the audience and introduce the topic. Set expectations for the presentation.
-
----
-
-# Overview
-
-- Introduction to the key concepts
-- Why this matters to ${formData.targetAudience}
-- What we'll cover today
-- Expected outcomes
-
-**Speaker Notes:** Provide context and set the stage for the detailed content to follow.
-
----
-
-${formData.keyPoints.filter(p => p.trim()).map((point, idx) => `# ${point}
-
-${formData.includeExamples ? `## Key Example
-
-Consider how this applies in real-world scenarios...
-
-` : ''}## Main Points
-
-- First important aspect
-- Second critical element
-- Third consideration
-- Practical implications
-
-**Speaker Notes:** Deep dive into ${point}. Share relevant anecdotes or case studies.
-
----
-
-`).join('')}
-
-# Key Takeaways
-
-- Summary of main points
-- Actionable insights
-- Next steps
-- Resources for further learning
-
-**Speaker Notes:** Reinforce the most important messages and provide clear action items.
-
----
-
-# Thank You
-
-## Questions?
-
-**Contact Information**
-- Your Name/Organization
-- Email/Website
-
-**Speaker Notes:** Open the floor for questions. Be prepared to elaborate on any topic covered.`;
-
-      setGeneratedSlides(mockSlides);
       setStep('preview');
     } catch (error) {
       console.error('Generation error:', error);
-      alert('Failed to generate slides. Please check your API key and try again.');
+      alert(`Failed to generate slides: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsGenerating(false);
     }
@@ -164,28 +124,50 @@ Consider how this applies in real-world scenarios...
     setIsGenerating(true);
 
     try {
-      const prompt = `You are refining an existing presentation. Here is the current content:
+      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-slides`;
 
-${generatedSlides}
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({
+          action: 'refine',
+          provider: selectedProvider,
+          model: selectedModel,
+          apiKey: apiKeys[selectedProvider],
+          currentContent: generatedSlides,
+          refinementPrompt: refinementPrompt,
+        }),
+      });
 
-The user has requested the following refinement:
-"${refinementPrompt}"
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to refine slides');
+      }
 
-Please modify the presentation according to these instructions while maintaining the overall structure and format. Keep the markdown format with "---" separating slides and "**Speaker Notes:**" for presenter notes.
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let slides = '';
 
-Updated presentation:`;
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
+          const chunk = decoder.decode(value, { stream: true });
+          slides += chunk;
+          setGeneratedSlides(slides);
+        }
+      }
 
-      const refinedSlides = `${generatedSlides}\n\n<!-- Refined based on: "${refinementPrompt}" -->`;
-
-      setGeneratedSlides(refinedSlides);
       setRefinementHistory(prev => [...prev, { prompt: refinementPrompt, timestamp: new Date() }]);
       setRefinementPrompt('');
       setStep('preview');
     } catch (error) {
       console.error('Refinement error:', error);
-      alert('Failed to refine slides. Please try again.');
+      alert(`Failed to refine slides: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsGenerating(false);
     }
