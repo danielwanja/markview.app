@@ -271,33 +271,6 @@ Deno.serve(async (req: Request) => {
 
     console.log(`Calling ${provider} ${modelId}...`);
 
-    let result;
-    try {
-      result = streamText({
-        model,
-        prompt,
-        maxTokens: 4096,
-        temperature: 0.7,
-      });
-    } catch (error) {
-      console.error(`Error calling ${provider} API:`, error);
-      return new Response(
-        JSON.stringify({
-          error: getProviderErrorMessage(error, provider),
-          code: 'API_CALL_ERROR',
-          provider,
-          details: error instanceof Error ? error.message : 'Unknown error'
-        }),
-        {
-          status: 502,
-          headers: {
-            ...corsHeaders,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-    }
-
     const encoder = new TextEncoder();
     let chunkCount = 0;
     let totalBytes = 0;
@@ -306,6 +279,15 @@ Deno.serve(async (req: Request) => {
       async start(controller) {
         try {
           console.log('Starting stream...');
+
+          const result = await streamText({
+            model,
+            prompt,
+            maxTokens: 4096,
+            temperature: 0.7,
+          });
+
+          console.log('streamText result obtained');
           console.log('Has textStream:', !!result.textStream);
 
           if (!result.textStream) {
