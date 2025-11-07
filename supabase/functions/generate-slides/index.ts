@@ -90,6 +90,7 @@ function validateRequest(data: any): { valid: boolean; error?: string } {
 
 function getModel(provider: string, modelId: string, apiKey: string) {
   try {
+    console.log(`[getModel] Creating ${provider} model with ID: ${modelId}`);
     switch (provider) {
       case 'openai':
         return openai(modelId, { apiKey });
@@ -101,7 +102,7 @@ function getModel(provider: string, modelId: string, apiKey: string) {
         throw new Error(`Unsupported provider: ${provider}`);
     }
   } catch (error) {
-    console.error(`Error creating model instance for ${provider}:`, error);
+    console.error(`[getModel] Error creating model instance for ${provider}:`, error);
     throw new Error(`Failed to initialize ${provider} model: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
@@ -186,7 +187,14 @@ function getProviderErrorMessage(error: any, provider: string): string {
 }
 
 Deno.serve(async (req: Request) => {
+  const requestId = crypto.randomUUID().substring(0, 8);
+  console.log(`\n========== [${requestId}] New Request ==========`);
+  console.log(`[${requestId}] Method: ${req.method}`);
+  console.log(`[${requestId}] URL: ${req.url}`);
+  console.log(`[${requestId}] Timestamp: ${new Date().toISOString()}`);
+
   if (req.method === "OPTIONS") {
+    console.log(`[${requestId}] Responding to OPTIONS preflight`);
     return new Response(null, {
       status: 200,
       headers: corsHeaders,
@@ -194,14 +202,22 @@ Deno.serve(async (req: Request) => {
   }
 
   const startTime = Date.now();
-  console.log(`[${new Date().toISOString()}] Request received`);
 
   try {
     let data;
     try {
-      data = await req.json();
+      const bodyText = await req.text();
+      console.log(`[${requestId}] Request body length: ${bodyText.length} bytes`);
+      data = JSON.parse(bodyText);
+      console.log(`[${requestId}] Parsed request data:`, {
+        action: data.action,
+        provider: data.provider,
+        model: data.model,
+        hasApiKey: !!data.apiKey,
+        apiKeyLength: data.apiKey?.length || 0
+      });
     } catch (error) {
-      console.error('Failed to parse request body:', error);
+      console.error(`[${requestId}] Failed to parse request body:`, error);
       return new Response(
         JSON.stringify({
           error: 'Invalid request body. Expected JSON.',
@@ -217,11 +233,9 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    console.log(`Request data:`, { action: data.action, provider: data.provider, model: data.model });
-
     const validation = validateRequest(data);
     if (!validation.valid) {
-      console.error('Validation failed:', validation.error);
+      console.error(`[${requestId}] Validation failed:`, validation.error);
       return new Response(
         JSON.stringify({
           error: validation.error,
@@ -242,17 +256,19 @@ Deno.serve(async (req: Request) => {
     let prompt: string;
     if (action === 'generate') {
       prompt = buildGenerationPrompt(data.presentationRequest);
-      console.log(`Generating presentation: ${data.presentationRequest.topic} (${data.presentationRequest.numberOfSlides} slides)`);
+      console.log(`[${requestId}] Generating presentation: "${data.presentationRequest.topic}" (${data.presentationRequest.numberOfSlides} slides)`);
     } else {
       prompt = buildRefinementPrompt(data.currentContent, data.refinementPrompt);
-      console.log(`Refining presentation with prompt: ${data.refinementPrompt.substring(0, 50)}...`);
+      console.log(`[${requestId}] Refining presentation: "${data.refinementPrompt.substring(0, 50)}..."`);
     }
+    console.log(`[${requestId}] Prompt length: ${prompt.length} chars`);
 
     let model;
     try {
       model = getModel(provider, modelId, apiKey);
+      console.log(`[${requestId}] Model initialized successfully`);
     } catch (error) {
-      console.error('Model initialization error:', error);
+      console.error(`[${requestId}] Model initialization error:`, error);
       return new Response(
         JSON.stringify({
           error: getProviderErrorMessage(error, provider),
@@ -269,16 +285,16 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    console.log(`Calling ${provider} ${modelId}...`);
+    console.log(`[${requestId}] Calling ${provider} ${modelId} API...`);
 
     const encoder = new TextEncoder();
     let chunkCount = 0;
-    let totalBytes = 0;
+    let totalChars = 0;
 
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          console.log('Starting stream...');
+          console.log(`[${requestId}] Stream started, calling streamText...`);
 
           const result = await streamText({
             model,
@@ -287,32 +303,53 @@ Deno.serve(async (req: Request) => {
             temperature: 0.7,
           });
 
-          console.log('streamText result obtained');
-          console.log('Has textStream:', !!result.textStream);
+          console.log(`[${requestId}] streamText call completed`);
+          console.log(`[${requestId}] Result type: ${typeof result}`);
+          console.log(`[${requestId}] Result keys: ${Object.keys(result).join(', ')}`);
+          console.log(`[${requestId}] Has textStream: ${!!result.textStream}`);
+          console.log(`[${requestId}] textStream type: ${typeof result.textStream}`);
 
           if (!result.textStream) {
-            throw new Error('No textStream in result');
+            throw new Error('No textStream property in streamText result');
           }
 
-          console.log('Starting to iterate textStream...');
+          console.log(`[${requestId}] Beginning to iterate over textStream...`);
+
           for await (const chunk of result.textStream) {
             chunkCount++;
+            totalChars += chunk.length;
+
+            if (chunkCount <= 3 || chunkCount % 10 === 0) {
+              console.log(`[${requestId}] Chunk #${chunkCount}: "${chunk.substring(0, 50)}..." (${chunk.length} chars, ${totalChars} total)`);
+            }
+
             const encoded = encoder.encode(chunk);
-            totalBytes += encoded.length;
-            console.log(`Chunk ${chunkCount}: ${chunk.length} chars, ${encoded.length} bytes`);
             controller.enqueue(encoded);
           }
 
           const duration = Date.now() - startTime;
-          console.log(`Stream completed: ${chunkCount} chunks, ${totalBytes} bytes, ${duration}ms`);
+          console.log(`[${requestId}] ✅ Stream completed successfully!`);
+          console.log(`[${requestId}] Total chunks: ${chunkCount}`);
+          console.log(`[${requestId}] Total chars: ${totalChars}`);
+          console.log(`[${requestId}] Duration: ${duration}ms`);
+          console.log(`[${requestId}] ========================================\n`);
+
           controller.close();
         } catch (error) {
-          console.error('Stream error:', error);
-          console.error('Error type:', typeof error);
-          console.error('Error details:', JSON.stringify(error, null, 2));
+          console.error(`[${requestId}] ❌ Stream error occurred!`);
+          console.error(`[${requestId}] Error type: ${typeof error}`);
+          console.error(`[${requestId}] Error name: ${error instanceof Error ? error.name : 'Unknown'}`);
+          console.error(`[${requestId}] Error message: ${error instanceof Error ? error.message : String(error)}`);
+          console.error(`[${requestId}] Error stack:`, error instanceof Error ? error.stack : 'No stack');
+
+          try {
+            console.error(`[${requestId}] Error JSON:`, JSON.stringify(error, null, 2));
+          } catch (e) {
+            console.error(`[${requestId}] Could not stringify error`);
+          }
 
           const errorMessage = encoder.encode(
-            `[ERROR: Generation was interrupted. ${getProviderErrorMessage(error, provider)}]\n\nDetails: ${error instanceof Error ? error.message : String(error)}`
+            `[ERROR: Generation failed. ${getProviderErrorMessage(error, provider)}]\n\nDetails: ${error instanceof Error ? error.message : String(error)}`
           );
           controller.enqueue(errorMessage);
           controller.close();
@@ -320,19 +357,21 @@ Deno.serve(async (req: Request) => {
       },
     });
 
+    console.log(`[${requestId}] Returning streaming response...`);
     return new Response(stream, {
       headers: {
         ...corsHeaders,
         'Content-Type': 'text/plain; charset=utf-8',
         'X-Provider': provider,
         'X-Model': modelId,
+        'X-Request-Id': requestId,
       },
     });
 
   } catch (error) {
-    console.error('Unexpected error:', error);
+    console.error(`[${requestId}] ❌ Unexpected outer error:`, error);
     const duration = Date.now() - startTime;
-    console.error(`Request failed after ${duration}ms`);
+    console.error(`[${requestId}] Request failed after ${duration}ms`);
 
     return new Response(
       JSON.stringify({
