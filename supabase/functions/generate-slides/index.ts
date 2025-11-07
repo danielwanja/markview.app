@@ -307,9 +307,21 @@ Deno.serve(async (req: Request) => {
         try {
           console.log('Starting stream...');
 
-          const streamResult = await result;
-          console.log('Stream result obtained');
+          // Send a test message immediately to verify stream is working
+          const testMsg = encoder.encode('');
+          controller.enqueue(testMsg);
+          console.log('Test message sent');
 
+          console.log('Awaiting stream result...');
+          const streamResult = await result;
+          console.log('Stream result obtained, type:', typeof streamResult);
+          console.log('Has textStream:', !!streamResult.textStream);
+
+          if (!streamResult.textStream) {
+            throw new Error('No textStream in result');
+          }
+
+          console.log('Starting to iterate textStream...');
           for await (const chunk of streamResult.textStream) {
             chunkCount++;
             const encoded = encoder.encode(chunk);
@@ -323,8 +335,11 @@ Deno.serve(async (req: Request) => {
           controller.close();
         } catch (error) {
           console.error('Stream error:', error);
+          console.error('Error type:', typeof error);
+          console.error('Error details:', JSON.stringify(error, null, 2));
+
           const errorMessage = encoder.encode(
-            `\n\n[ERROR: Generation was interrupted. ${getProviderErrorMessage(error, provider)}]`
+            `[ERROR: Generation was interrupted. ${getProviderErrorMessage(error, provider)}]\n\nDetails: ${error instanceof Error ? error.message : String(error)}`
           );
           controller.enqueue(errorMessage);
           controller.close();
