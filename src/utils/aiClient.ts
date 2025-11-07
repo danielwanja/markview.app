@@ -177,16 +177,27 @@ async function fetchWithRetry(
 
       clearTimeout(timeoutId);
 
+      console.log(`[AIClient] Response received: status=${response.status}, ok=${response.ok}`);
+      console.log(`[AIClient] Response content-type:`, response.headers.get('content-type'));
+
       if (response.ok) {
         return response;
       }
 
       let errorData;
       try {
-        errorData = await response.json();
+        const text = await response.text();
+        console.log(`[AIClient] Error response body:`, text);
+        try {
+          errorData = JSON.parse(text);
+        } catch {
+          errorData = { error: text || `HTTP ${response.status}: ${response.statusText}` };
+        }
       } catch {
         errorData = { error: `HTTP ${response.status}: ${response.statusText}` };
       }
+
+      console.log(`[AIClient] Parsed error data:`, errorData);
 
       const aiError = parseErrorResponse(errorData, provider);
 
@@ -284,8 +295,11 @@ export async function generatePresentation(options: GenerateOptions): Promise<st
 
     console.log('[AIClient] Response status:', response.status);
     console.log('[AIClient] Response headers:', Object.fromEntries(response.headers.entries()));
+    console.log('[AIClient] Response body exists:', !!response.body);
 
     const reader = response.body?.getReader();
+    console.log('[AIClient] Reader obtained:', !!reader);
+
     if (!reader) {
       const error: AIError = {
         message: 'Unable to read response from AI service',
