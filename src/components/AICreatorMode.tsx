@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2 } from 'lucide-react';
+import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2, AlertCircle, Loader2 } from 'lucide-react';
 import { AIProvider, AI_MODELS, PresentationRequest } from '../types/ai';
+import { generatePresentation, refinePresentation, AIError } from '../utils/aiClient';
 
 interface AICreatorModeProps {
   onClose: () => void;
@@ -17,9 +18,8 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
     openai: '',
     anthropic: '',
     google: '',
-    cohere: '',
   });
-  const [selectedModel, setSelectedModel] = useState('gpt-4-turbo-preview');
+  const [selectedModel, setSelectedModel] = useState('gpt-4o');
   const [isGenerating, setIsGenerating] = useState(false);
 
   const [formData, setFormData] = useState<PresentationRequest>({
@@ -34,6 +34,8 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
   const [generatedSlides, setGeneratedSlides] = useState<string>(initialContent || '');
   const [refinementPrompt, setRefinementPrompt] = useState<string>('');
   const [refinementHistory, setRefinementHistory] = useState<Array<{prompt: string; timestamp: Date}>>([]);
+  const [error, setError] = useState<AIError | null>(null);
+  const [progressMessage, setProgressMessage] = useState<string>('');
 
   useEffect(() => {
     if (initialContent) {
@@ -67,49 +69,32 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
 
   const generateSlides = async () => {
     setIsGenerating(true);
+    setError(null);
+    setGeneratedSlides('');
+    setProgressMessage('Connecting to AI service...');
 
     try {
-      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-slides`;
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+      await generatePresentation({
+        provider: selectedProvider,
+        model: selectedModel,
+        apiKey: apiKeys[selectedProvider],
+        presentationRequest: formData,
+        onProgress: (content) => {
+          setGeneratedSlides(content);
+          const slideCount = (content.match(/^# /gm) || []).length;
+          setProgressMessage(`Generating... (${slideCount} slides created)`);
         },
-        body: JSON.stringify({
-          action: 'generate',
-          provider: selectedProvider,
-          model: selectedModel,
-          apiKey: apiKeys[selectedProvider],
-          presentationRequest: formData,
-        }),
+        onError: (err) => {
+          setError(err);
+        },
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate slides');
-      }
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      let slides = '';
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          slides += chunk;
-          setGeneratedSlides(slides);
-        }
-      }
-
+      setProgressMessage('');
       setStep('preview');
-    } catch (error) {
-      console.error('Generation error:', error);
-      alert(`Failed to generate slides: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } catch (err: any) {
+      console.error('Generation error:', err);
+      setError(err);
+      setProgressMessage('');
     } finally {
       setIsGenerating(false);
     }
@@ -117,57 +102,42 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
 
   const refineSlides = async () => {
     if (!refinementPrompt.trim()) {
-      alert('Please enter refinement instructions');
+      setError({
+        message: 'Please describe how you want to refine the presentation.',
+        code: 'MISSING_PROMPT',
+        isRetryable: false,
+      });
       return;
     }
 
     setIsGenerating(true);
+    setError(null);
+    setProgressMessage('Refining presentation...');
 
     try {
-      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-slides`;
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+      await refinePresentation({
+        provider: selectedProvider,
+        model: selectedModel,
+        apiKey: apiKeys[selectedProvider],
+        currentContent: generatedSlides,
+        refinementPrompt: refinementPrompt,
+        onProgress: (content) => {
+          setGeneratedSlides(content);
+          setProgressMessage('Applying refinements...');
         },
-        body: JSON.stringify({
-          action: 'refine',
-          provider: selectedProvider,
-          model: selectedModel,
-          apiKey: apiKeys[selectedProvider],
-          currentContent: generatedSlides,
-          refinementPrompt: refinementPrompt,
-        }),
+        onError: (err) => {
+          setError(err);
+        },
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to refine slides');
-      }
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      let slides = '';
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          slides += chunk;
-          setGeneratedSlides(slides);
-        }
-      }
 
       setRefinementHistory(prev => [...prev, { prompt: refinementPrompt, timestamp: new Date() }]);
       setRefinementPrompt('');
+      setProgressMessage('');
       setStep('preview');
-    } catch (error) {
-      console.error('Refinement error:', error);
-      alert(`Failed to refine slides: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } catch (err: any) {
+      console.error('Refinement error:', err);
+      setError(err);
+      setProgressMessage('');
     } finally {
       setIsGenerating(false);
     }
@@ -315,6 +285,40 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
 
             <div className="bg-purple-900/30 border-2 border-purple-500/30 rounded-xl p-6 md:p-8">
               <h2 className="text-2xl font-bold text-purple-100 mb-6 font-mono">Generate Presentation</h2>
+
+              {error && (
+                <div className="mb-6 p-4 bg-red-900/30 border-2 border-red-500/50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-red-200 font-medium mb-1">{error.message}</p>
+                      {error.suggestedAction && (
+                        <p className="text-red-300/80 text-sm">💡 {error.suggestedAction}</p>
+                      )}
+                      {error.isRetryable && (
+                        <button
+                          onClick={() => {
+                            setError(null);
+                            generateSlides();
+                          }}
+                          className="mt-3 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-400/50 rounded text-red-200 text-sm font-medium transition-colors"
+                        >
+                          Try Again
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {progressMessage && (
+                <div className="mb-6 p-4 bg-blue-900/30 border-2 border-blue-500/50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+                    <p className="text-blue-200 font-medium">{progressMessage}</p>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-6">
                 <div>
@@ -518,6 +522,40 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
               <p className="text-purple-200/80 mb-6 font-mono text-sm">
                 Describe how you'd like to improve or modify your presentation. The AI will update the slides while maintaining the overall structure.
               </p>
+
+              {error && (
+                <div className="mb-6 p-4 bg-red-900/30 border-2 border-red-500/50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-red-200 font-medium mb-1">{error.message}</p>
+                      {error.suggestedAction && (
+                        <p className="text-red-300/80 text-sm">💡 {error.suggestedAction}</p>
+                      )}
+                      {error.isRetryable && (
+                        <button
+                          onClick={() => {
+                            setError(null);
+                            refineSlides();
+                          }}
+                          className="mt-3 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-400/50 rounded text-red-200 text-sm font-medium transition-colors"
+                        >
+                          Try Again
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {progressMessage && (
+                <div className="mb-6 p-4 bg-blue-900/30 border-2 border-blue-500/50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+                    <p className="text-blue-200 font-medium">{progressMessage}</p>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-6">
                 <div>
