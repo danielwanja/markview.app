@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { FileText, Menu, X, ChevronLeft, ChevronRight, Grid3x3, Home, ArrowLeft, ArrowRight, Sun, Moon, Maximize, HelpCircle, RotateCcw, Settings } from 'lucide-react';
+import { FileText, Menu, X, ChevronLeft, ChevronRight, Grid3x3, Home, ArrowLeft, ArrowRight, Sun, Moon, Maximize, HelpCircle, RotateCcw, Settings, Sparkles } from 'lucide-react';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
+import { AICreatorMode } from './components/AICreatorMode';
 import { handleZipFile, handleFolderDrop, handleSingleFile, resolveImageReferences } from './utils/fileHandler';
 import { splitIntoPages } from './utils/pageSplitter';
 
@@ -24,6 +25,7 @@ function App() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showMobileHelp, setShowMobileHelp] = useState(false);
   const [toolbarVisible, setToolbarVisible] = useState(true);
+  const [showAIMode, setShowAIMode] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
@@ -444,26 +446,36 @@ function App() {
                 {isMobile ? 'Upload a markdown file or use the URL method below' : 'Drop a markdown file, folder, or ZIP archive to begin'}
               </p>
 
-              {isMobile && (
-                <label className={`mt-6 px-6 py-3 rounded-lg border-2 ${themeBorder} ${themeAccent} cursor-pointer hover:opacity-80 transition-opacity font-mono text-sm font-bold`}>
-                  <input
-                    type="file"
-                    accept=".md,.markdown,.zip"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        if (file.name.endsWith('.zip')) {
-                          handleZipFile(file, setPages, setImages, setMarkdownFiles, setCurrentPage, setError);
-                        } else {
-                          handleSingleFile(file, setContent, setPages, setCurrentPage, setError);
+              <div className="flex flex-col sm:flex-row items-center gap-4 mt-6">
+                {isMobile && (
+                  <label className={`px-6 py-3 rounded-lg border-2 ${themeBorder} ${themeAccent} cursor-pointer hover:opacity-80 transition-opacity font-mono text-sm font-bold`}>
+                    <input
+                      type="file"
+                      accept=".md,.markdown,.zip"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          if (file.name.endsWith('.zip')) {
+                            handleZipFile(file, setPages, setImages, setMarkdownFiles, setCurrentPage, setError);
+                          } else {
+                            handleSingleFile(file, setContent, setPages, setCurrentPage, setError);
+                          }
                         }
-                      }
-                    }}
-                  />
-                  Choose File
-                </label>
-              )}
+                      }}
+                    />
+                    Choose File
+                  </label>
+                )}
+
+                <button
+                  onClick={() => setShowAIMode(true)}
+                  className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Create with AI
+                </button>
+              </div>
 
               {isMobile ? (
                 <div className={`mt-8 text-sm font-mono space-y-2 px-4 ${themeTextSecondary}`}>
@@ -825,6 +837,16 @@ function App() {
           onClose={() => {
             setCurrentPage(savedPageBeforeGrid);
             setShowGrid(false);
+          }}
+        />
+      )}
+
+      {showAIMode && (
+        <AICreatorMode
+          onClose={() => setShowAIMode(false)}
+          onPreview={(markdown) => {
+            setContent(markdown);
+            setShowAIMode(false);
           }}
         />
       )}
