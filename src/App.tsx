@@ -26,6 +26,7 @@ function App() {
   const [showMobileHelp, setShowMobileHelp] = useState(false);
   const [toolbarVisible, setToolbarVisible] = useState(true);
   const [showAIMode, setShowAIMode] = useState(false);
+  const [isAIGenerated, setIsAIGenerated] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
@@ -550,8 +551,19 @@ function App() {
                 <h1 className={`text-lg font-mono font-bold ${themeTitle}`}>
                   MARKVIEW.APP
                 </h1>
-                <div className={`text-xs font-mono ${themeAccent}`}>
-                  {currentPage + 1}/{pages.length}
+                <div className="flex items-center gap-2">
+                  {isAIGenerated && (
+                    <button
+                      onClick={() => setShowAIMode(true)}
+                      className="p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all"
+                      aria-label="Refine with AI"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                    </button>
+                  )}
+                  <div className={`text-xs font-mono ${themeAccent}`}>
+                    {currentPage + 1}/{pages.length}
+                  </div>
                 </div>
               </>
             ) : (
@@ -559,8 +571,19 @@ function App() {
                 <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
                   MARKVIEW.APP
                 </h1>
-                <div className={`text-sm font-mono ${themeAccent}`}>
-                  Page {currentPage + 1} / {pages.length}
+                <div className="flex items-center gap-4">
+                  {isAIGenerated && (
+                    <button
+                      onClick={() => setShowAIMode(true)}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Refine with AI
+                    </button>
+                  )}
+                  <div className={`text-sm font-mono ${themeAccent}`}>
+                    Page {currentPage + 1} / {pages.length}
+                  </div>
                 </div>
               </div>
             )}
@@ -846,8 +869,10 @@ function App() {
           onClose={() => setShowAIMode(false)}
           onPreview={(markdown) => {
             setContent(markdown);
+            setIsAIGenerated(true);
             setShowAIMode(false);
           }}
+          initialContent={isAIGenerated ? content : undefined}
         />
       )}
     </div>

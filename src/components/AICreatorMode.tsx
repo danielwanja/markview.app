@@ -1,14 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2 } from 'lucide-react';
 import { AIProvider, AI_MODELS, PresentationRequest } from '../types/ai';
 
 interface AICreatorModeProps {
   onClose: () => void;
   onPreview: (markdown: string) => void;
+  initialContent?: string;
 }
 
-export function AICreatorMode({ onClose, onPreview }: AICreatorModeProps) {
-  const [step, setStep] = useState<'api-keys' | 'generate' | 'preview' | 'refine'>('api-keys');
+export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorModeProps) {
+  const [step, setStep] = useState<'api-keys' | 'generate' | 'preview' | 'refine'>(
+    initialContent ? 'refine' : 'api-keys'
+  );
   const [selectedProvider, setSelectedProvider] = useState<AIProvider>('openai');
   const [apiKeys, setApiKeys] = useState<Record<AIProvider, string>>({
     openai: '',
@@ -28,9 +31,15 @@ export function AICreatorMode({ onClose, onPreview }: AICreatorModeProps) {
     includeExamples: true,
   });
 
-  const [generatedSlides, setGeneratedSlides] = useState<string>('');
+  const [generatedSlides, setGeneratedSlides] = useState<string>(initialContent || '');
   const [refinementPrompt, setRefinementPrompt] = useState<string>('');
   const [refinementHistory, setRefinementHistory] = useState<Array<{prompt: string; timestamp: Date}>>([]);
+
+  useEffect(() => {
+    if (initialContent) {
+      setGeneratedSlides(initialContent);
+    }
+  }, [initialContent]);
 
   const hasApiKey = apiKeys[selectedProvider]?.trim().length > 0;
 
