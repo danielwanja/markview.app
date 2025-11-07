@@ -306,23 +306,14 @@ Deno.serve(async (req: Request) => {
       async start(controller) {
         try {
           console.log('Starting stream...');
+          console.log('Has textStream:', !!result.textStream);
 
-          // Send a test message immediately to verify stream is working
-          const testMsg = encoder.encode('');
-          controller.enqueue(testMsg);
-          console.log('Test message sent');
-
-          console.log('Awaiting stream result...');
-          const streamResult = await result;
-          console.log('Stream result obtained, type:', typeof streamResult);
-          console.log('Has textStream:', !!streamResult.textStream);
-
-          if (!streamResult.textStream) {
+          if (!result.textStream) {
             throw new Error('No textStream in result');
           }
 
           console.log('Starting to iterate textStream...');
-          for await (const chunk of streamResult.textStream) {
+          for await (const chunk of result.textStream) {
             chunkCount++;
             const encoded = encoder.encode(chunk);
             totalBytes += encoded.length;
