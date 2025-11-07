@@ -259,6 +259,9 @@ export async function generatePresentation(options: GenerateOptions): Promise<st
   try {
     const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-slides`;
 
+    console.log('[AIClient] Request URL:', apiUrl);
+    console.log('[AIClient] Request body:', { action: 'generate', provider, model, apiKey: '***', presentationRequest });
+
     const response = await fetchWithRetry(
       apiUrl,
       {
@@ -279,6 +282,9 @@ export async function generatePresentation(options: GenerateOptions): Promise<st
       provider
     );
 
+    console.log('[AIClient] Response status:', response.status);
+    console.log('[AIClient] Response headers:', Object.fromEntries(response.headers.entries()));
+
     const reader = response.body?.getReader();
     if (!reader) {
       const error: AIError = {
@@ -294,13 +300,22 @@ export async function generatePresentation(options: GenerateOptions): Promise<st
     const decoder = new TextDecoder();
     let content = '';
     let lastUpdateTime = Date.now();
+    let chunkCount = 0;
+
+    console.log('[AIClient] Starting to read stream...');
 
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done) {
+        console.log('[AIClient] Stream done. Total chunks:', chunkCount, 'Total length:', content.length);
+        break;
+      }
 
       const chunk = decoder.decode(value, { stream: true });
+      chunkCount++;
       content += chunk;
+
+      console.log(`[AIClient] Chunk ${chunkCount}: ${chunk.length} chars (total: ${content.length})`);
 
       const now = Date.now();
       if (onProgress && (now - lastUpdateTime > 100 || done)) {
@@ -308,6 +323,9 @@ export async function generatePresentation(options: GenerateOptions): Promise<st
         lastUpdateTime = now;
       }
     }
+
+    console.log('[AIClient] Final content length:', content.length);
+    console.log('[AIClient] Content preview:', content.substring(0, 200));
 
     if (!content || content.trim() === '') {
       const error: AIError = {

@@ -273,7 +273,7 @@ Deno.serve(async (req: Request) => {
 
     let result;
     try {
-      result = await streamText({
+      result = streamText({
         model,
         prompt,
         maxTokens: 4096,
@@ -298,24 +298,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (!result || !result.textStream) {
-      console.error('No textStream in result');
-      return new Response(
-        JSON.stringify({
-          error: 'AI service returned invalid response',
-          code: 'INVALID_RESPONSE',
-          provider
-        }),
-        {
-          status: 502,
-          headers: {
-            ...corsHeaders,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-    }
-
     const encoder = new TextEncoder();
     let chunkCount = 0;
     let totalBytes = 0;
@@ -324,10 +306,15 @@ Deno.serve(async (req: Request) => {
       async start(controller) {
         try {
           console.log('Starting stream...');
-          for await (const chunk of result.textStream) {
+
+          const streamResult = await result;
+          console.log('Stream result obtained');
+
+          for await (const chunk of streamResult.textStream) {
             chunkCount++;
             const encoded = encoder.encode(chunk);
             totalBytes += encoded.length;
+            console.log(`Chunk ${chunkCount}: ${chunk.length} chars, ${encoded.length} bytes`);
             controller.enqueue(encoded);
           }
 
