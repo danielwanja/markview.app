@@ -129,9 +129,14 @@ export const ApiKeysStep = ({
               )}
             </div>
             <div className="mt-2 flex items-start justify-between gap-4">
-              <p className="text-xs text-purple-300/60 font-mono">
-                Get your API key from: https://platform.openai.com/api-keys
-              </p>
+              <a 
+                href="https://platform.openai.com/api-keys" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-xs text-blue-400 hover:text-blue-300 font-mono underline transition-colors"
+              >
+                🔑 Get your API key from OpenAI →
+              </a>
               {isKeyStored && (
                 <p className="text-xs text-green-400/80 font-mono font-bold whitespace-nowrap flex items-center gap-1">
                   <span className="inline-block w-2 h-2 rounded-full bg-green-400"></span>
@@ -140,6 +145,55 @@ export const ApiKeysStep = ({
               )}
             </div>
           </div>
+
+          {!hasApiKey && (
+            <div className="bg-blue-950/40 border-2 border-blue-500/30 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <Sparkles className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                <div className="flex-1 space-y-3 text-xs font-mono text-blue-200/90">
+                  <p className="font-bold text-blue-100 text-sm">🪜 Step-by-Step: Get an OpenAI API Key</p>
+                  
+                  <div className="space-y-2">
+                    <div>
+                      <p className="font-semibold text-blue-100">1. Sign in to your OpenAI account</p>
+                      <ul className="ml-4 mt-1 space-y-1 list-disc list-inside">
+                        <li>If you already use <span className="font-semibold">ChatGPT</span>, go to <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">chatgpt.com</a> and sign in with your existing account.</li>
+                        <li>If not, you'll need to create an account first at <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">chatgpt.com</a> using an email address or Google/Microsoft login.</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <p className="font-semibold text-blue-100">2. Access the API dashboard</p>
+                      <p className="ml-4 mt-1">Once signed in, go directly to the API keys page:</p>
+                      <p className="ml-4 mt-1">👉 <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">https://platform.openai.com/api-keys</a></p>
+                    </div>
+                    
+                    <div>
+                      <p className="font-semibold text-blue-100">3. Create a new API key</p>
+                      <ul className="ml-4 mt-1 space-y-1 list-disc list-inside">
+                        <li>Click <span className="font-semibold">"+ Create new secret key."</span></li>
+                        <li>Give it a short name (optional) and copy the key immediately — <span className="font-semibold">you won't be able to see it again</span> later for security reasons.</li>
+                      </ul>
+                    </div>
+                    
+                    <div>
+                      <p className="font-semibold text-blue-100">4. Use it in this app</p>
+                      <p className="ml-4 mt-1">The key will look like: <code className="text-blue-300">sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></p>
+                      <p className="ml-4 mt-1">Paste it in the field above to get started.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="pt-2 border-t border-blue-500/30 space-y-1.5">
+                    <p className="font-semibold text-blue-100">💡 Notes</p>
+                    <ul className="space-y-1 list-disc list-inside">
+                      <li><span className="font-semibold">Billing:</span> If you're new, you may get <span className="font-semibold">free trial credits</span>. Otherwise, you'll need to add a payment method to continue using the API.</li>
+                      <li><span className="font-semibold">ChatGPT Plus ≠ API access:</span> Paying for ChatGPT Plus <span className="font-semibold">does not</span> include API usage — it's billed separately on the OpenAI platform.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {allowModelSelection && (
             <div>
