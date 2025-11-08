@@ -35,6 +35,8 @@ function App() {
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
   const lastScrollY = useRef<number>(0);
+  const [headerHovered, setHeaderHovered] = useState(false);
+  const [firstPageTitle, setFirstPageTitle] = useState<string>('');
 
   const marginPresets = [
     { width: 'none', label: 'Off', description: 'Full width' },
@@ -376,6 +378,30 @@ function App() {
     }
   }, [currentPage]);
 
+  // Extract title from first page
+  useEffect(() => {
+    if (pages.length > 0) {
+      const firstPage = pages[0];
+      // Look for the first H1 heading
+      const h1Match = firstPage.match(/^#\s+(.+)$/m);
+      if (h1Match) {
+        setFirstPageTitle(h1Match[1].trim());
+      } else {
+        // If no H1, look for the first heading of any level
+        const headingMatch = firstPage.match(/^#{1,6}\s+(.+)$/m);
+        if (headingMatch) {
+          setFirstPageTitle(headingMatch[1].trim());
+        } else {
+          // If no heading, use the first non-empty line
+          const lines = firstPage.split('\n').filter(line => line.trim().length > 0);
+          if (lines.length > 0) {
+            setFirstPageTitle(lines[0].trim().substring(0, 50));
+          }
+        }
+      }
+    }
+  }, [pages]);
+
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -387,7 +413,7 @@ function App() {
 
       let loadedContent;
 
-      if (items && items.length > 0 && items[0].webkitGetAsEntry) {
+      if (items && items.length > 0 && typeof items[0].webkitGetAsEntry === 'function') {
         const entry = items[0].webkitGetAsEntry();
 
         if (entry?.isDirectory) {
@@ -481,13 +507,27 @@ function App() {
                       type="file"
                       accept=".md,.markdown,.zip"
                       className="hidden"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          if (file.name.endsWith('.zip')) {
-                            handleZipFile(file, setPages, setImages, setMarkdownFiles, setCurrentPage, setError);
-                          } else {
-                            handleSingleFile(file, setContent, setPages, setCurrentPage, setError);
+                          setIsLoading(true);
+                          setError('');
+                          try {
+                            const loadedContent = file.name.endsWith('.zip')
+                              ? await handleZipFile(file)
+                              : await handleSingleFile(file);
+                            
+                            if (loadedContent.markdownFiles.length === 0) {
+                              throw new Error('No markdown files found');
+                            }
+                            
+                            setMarkdownFiles(loadedContent.markdownFiles);
+                            setImages(loadedContent.images);
+                            setContent(loadedContent.markdownFiles[0].content);
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : 'Failed to load file');
+                          } finally {
+                            setIsLoading(false);
                           }
                         }
                       }}
@@ -558,7 +598,11 @@ function App() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <header className={`px-4 md:px-8 py-3 md:py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm ${isMobile ? 'flex items-center justify-between' : ''}`}>
+          <header 
+            className={`px-4 md:px-8 py-3 md:py-4 border-b ${themeBorder} ${themeBg} backdrop-blur-sm ${isMobile ? 'flex items-center justify-between' : ''}`}
+            onMouseEnter={() => setHeaderHovered(true)}
+            onMouseLeave={() => setHeaderHovered(false)}
+          >
             {isMobile ? (
               <>
                 <button
@@ -568,13 +612,19 @@ function App() {
                 >
                   <Menu className="w-5 h-5" />
                 </button>
-                <h1 className={`text-lg font-mono font-bold ${themeTitle}`}>
-                  MARKVIEW.APP
+                <h1 className={`text-lg font-mono font-bold ${themeTitle} transition-opacity duration-300`}>
+                  {currentPage > 0 && !headerHovered && firstPageTitle ? (
+                    <span className="opacity-100">{firstPageTitle}</span>
+                  ) : (
+                    <span className="opacity-100">MARKVIEW.APP</span>
+                  )}
                 </h1>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowAIMode(true)}
-                    className="p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all"
+                    className={`p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all duration-300 ${
+                      currentPage > 0 && !headerHovered ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                    }`}
                     aria-label="Refine with AI"
                   >
                     <Sparkles className="w-4 h-4" />
@@ -586,13 +636,19 @@ function App() {
               </>
             ) : (
               <div className="flex items-center justify-between">
-                <h1 className={`text-2xl font-mono font-bold ${themeTitle}`}>
-                  MARKVIEW.APP
+                <h1 className={`text-2xl font-mono font-bold ${themeTitle} transition-opacity duration-300`}>
+                  {currentPage > 0 && !headerHovered && firstPageTitle ? (
+                    <span className="opacity-100">{firstPageTitle}</span>
+                  ) : (
+                    <span className="opacity-100">MARKVIEW.APP</span>
+                  )}
                 </h1>
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setShowAIMode(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all duration-300 shadow-lg hover:shadow-purple-500/50 ${
+                      currentPage > 0 && !headerHovered ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                    }`}
                   >
                     <Sparkles className="w-4 h-4" />
                     Refine with AI
