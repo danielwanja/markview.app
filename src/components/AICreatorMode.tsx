@@ -1,25 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2, AlertCircle, Loader2 } from 'lucide-react';
-import { AIProvider, AI_MODELS, PresentationRequest } from '../types/ai';
-import { generatePresentation, refinePresentation, AIError } from '../utils/aiClient';
+import { AI_MODELS, PresentationRequest } from '../types/ai';
+import { generatePresentationWithOpenAI, refinePresentationWithOpenAI, AIError } from '../utils/openaiClient';
 
 interface AICreatorModeProps {
   onClose: () => void;
   onPreview: (markdown: string) => void;
   initialContent?: string;
+  initialApiKey?: string;
+  onApiKeyChange?: (apiKey: string) => void;
 }
 
-export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorModeProps) {
+export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKey = '', onApiKeyChange }: AICreatorModeProps) {
   const [step, setStep] = useState<'api-keys' | 'generate' | 'preview' | 'refine'>(
     initialContent ? 'refine' : 'api-keys'
   );
-  const [selectedProvider, setSelectedProvider] = useState<AIProvider>('openai');
-  const [apiKeys, setApiKeys] = useState<Record<AIProvider, string>>({
-    openai: '',
-    anthropic: '',
-    google: '',
-  });
+  const [apiKey, setApiKey] = useState<string>(initialApiKey);
   const [selectedModel, setSelectedModel] = useState('gpt-4o');
+
+  // Update API key in parent when it changes
+  const updateApiKey = (newKey: string) => {
+    setApiKey(newKey);
+    if (onApiKeyChange) {
+      onApiKeyChange(newKey);
+    }
+  };
   const [isGenerating, setIsGenerating] = useState(false);
 
   const [formData, setFormData] = useState<PresentationRequest>({
@@ -43,7 +48,7 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
     }
   }, [initialContent]);
 
-  const hasApiKey = apiKeys[selectedProvider]?.trim().length > 0;
+  const hasApiKey = apiKey.trim().length > 0;
 
   const addKeyPoint = () => {
     setFormData(prev => ({
@@ -71,29 +76,39 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
     setIsGenerating(true);
     setError(null);
     setGeneratedSlides('');
-    setProgressMessage('Connecting to AI service...');
+    setProgressMessage('Generating your presentation with OpenAI...');
 
     try {
-      await generatePresentation({
-        provider: selectedProvider,
-        model: selectedModel,
-        apiKey: apiKeys[selectedProvider],
-        presentationRequest: formData,
-        onProgress: (content) => {
-          setGeneratedSlides(content);
-          const slideCount = (content.match(/^# /gm) || []).length;
+      const content = await generatePresentationWithOpenAI(
+        apiKey,
+        selectedModel,
+        formData,
+        (partialContent) => {
+          setGeneratedSlides(partialContent);
+          const slideCount = (partialContent.match(/^# /gm) || []).length;
           setProgressMessage(`Generating... (${slideCount} slides created)`);
-        },
-        onError: (err) => {
-          setError(err);
-        },
-      });
+        }
+      );
 
+      setGeneratedSlides(content);
       setProgressMessage('');
       setStep('preview');
     } catch (err: any) {
       console.error('Generation error:', err);
-      setError(err);
+      if (err.message && err.code) {
+        setError({
+          message: err.message,
+          code: err.code,
+          isRetryable: err.isRetryable || false,
+          suggestedAction: err.suggestedAction,
+        });
+      } else {
+        setError({
+          message: 'An unexpected error occurred',
+          code: 'UNKNOWN_ERROR',
+          isRetryable: true,
+        });
+      }
       setProgressMessage('');
     } finally {
       setIsGenerating(false);
@@ -112,31 +127,41 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
 
     setIsGenerating(true);
     setError(null);
-    setProgressMessage('Refining presentation...');
+    setProgressMessage('Refining presentation with OpenAI...');
 
     try {
-      await refinePresentation({
-        provider: selectedProvider,
-        model: selectedModel,
-        apiKey: apiKeys[selectedProvider],
-        currentContent: generatedSlides,
-        refinementPrompt: refinementPrompt,
-        onProgress: (content) => {
-          setGeneratedSlides(content);
+      const content = await refinePresentationWithOpenAI(
+        apiKey,
+        selectedModel,
+        generatedSlides,
+        refinementPrompt,
+        (partialContent) => {
+          setGeneratedSlides(partialContent);
           setProgressMessage('Applying refinements...');
-        },
-        onError: (err) => {
-          setError(err);
-        },
-      });
+        }
+      );
 
+      setGeneratedSlides(content);
       setRefinementHistory(prev => [...prev, { prompt: refinementPrompt, timestamp: new Date() }]);
       setRefinementPrompt('');
       setProgressMessage('');
       setStep('preview');
     } catch (err: any) {
       console.error('Refinement error:', err);
-      setError(err);
+      if (err.message && err.code) {
+        setError({
+          message: err.message,
+          code: err.code,
+          isRetryable: err.isRetryable || false,
+          suggestedAction: err.suggestedAction,
+        });
+      } else {
+        setError({
+          message: 'An unexpected error occurred',
+          code: 'UNKNOWN_ERROR',
+          isRetryable: true,
+        });
+      }
       setProgressMessage('');
     } finally {
       setIsGenerating(false);
@@ -190,53 +215,24 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
               </div>
 
               <p className="text-purple-200/80 mb-6 font-mono text-sm">
-                To generate slides with AI, you need an API key from one of the supported providers.
-                Your keys are stored locally and never sent to our servers.
+                To generate slides with AI, you need an OpenAI API key.
+                Your key is stored in memory only and cleared when you refresh the page.
               </p>
 
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-bold text-purple-300 mb-3 font-mono">
-                    SELECT AI PROVIDER
-                  </label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {(['openai', 'anthropic', 'google', 'cohere'] as AIProvider[]).map((provider) => (
-                      <button
-                        key={provider}
-                        onClick={() => {
-                          setSelectedProvider(provider);
-                          setSelectedModel(AI_MODELS[provider][0].id);
-                        }}
-                        className={`p-4 rounded-lg border-2 transition-all font-mono text-sm font-bold ${
-                          selectedProvider === provider
-                            ? 'bg-purple-500/30 border-purple-400 text-purple-100'
-                            : 'bg-purple-950/30 border-purple-500/20 text-purple-300 hover:border-purple-500/40'
-                        }`}
-                      >
-                        {provider.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
                   <label className="block text-sm font-bold text-purple-300 mb-2 font-mono">
-                    API KEY FOR {selectedProvider.toUpperCase()}
+                    OPENAI API KEY
                   </label>
                   <input
                     type="password"
-                    value={apiKeys[selectedProvider]}
-                    onChange={(e) => setApiKeys(prev => ({ ...prev, [selectedProvider]: e.target.value }))}
-                    placeholder={`Enter your ${selectedProvider} API key...`}
+                    value={apiKey}
+                    onChange={(e) => updateApiKey(e.target.value)}
+                    placeholder="Enter your OpenAI API key..."
                     className="w-full px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 placeholder-purple-400/50 font-mono focus:outline-none focus:border-purple-400 transition-colors"
                   />
                   <p className="mt-2 text-xs text-purple-300/60 font-mono">
-                    Get your API key from: {
-                      selectedProvider === 'openai' ? 'platform.openai.com' :
-                      selectedProvider === 'anthropic' ? 'console.anthropic.com' :
-                      selectedProvider === 'google' ? 'makersuite.google.com' :
-                      'dashboard.cohere.com'
-                    }
+                    Get your API key from: https://platform.openai.com/api-keys
                   </p>
                 </div>
 
@@ -249,7 +245,7 @@ export function AICreatorMode({ onClose, onPreview, initialContent }: AICreatorM
                     onChange={(e) => setSelectedModel(e.target.value)}
                     className="w-full px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 font-mono focus:outline-none focus:border-purple-400 transition-colors"
                   >
-                    {AI_MODELS[selectedProvider].map((model) => (
+                    {AI_MODELS.openai.map((model) => (
                       <option key={model.id} value={model.id}>
                         {model.name} - {model.description}
                       </option>

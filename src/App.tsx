@@ -27,6 +27,7 @@ function App() {
   const [toolbarVisible, setToolbarVisible] = useState(true);
   const [showAIMode, setShowAIMode] = useState(false);
   const [isAIGenerated, setIsAIGenerated] = useState(false);
+  const [aiApiKey, setAiApiKey] = useState<string>('');
   const contentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
@@ -873,6 +874,8 @@ function App() {
             setShowAIMode(false);
           }}
           initialContent={isAIGenerated ? content : undefined}
+          initialApiKey={aiApiKey}
+          onApiKeyChange={setAiApiKey}
         />
       )}
     </div>
