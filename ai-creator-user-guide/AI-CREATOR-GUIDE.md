@@ -35,7 +35,7 @@ There are two ways to access the AI Creator:
 
 1. **From Welcome Screen**: Click the **"Create with AI"** button in the top-right corner
 
-![Welcome Screen](ai-guide-01-welcome.png)
+![Welcome Screen](01-welcome-screen.png)
 
 2. **With Existing Content**: Press **`R`** key while viewing a presentation to refine it with AI
 
@@ -53,7 +53,7 @@ There are two ways to access the AI Creator:
 
 To use the AI Creator, you need an **OpenAI API key**. This is different from a ChatGPT subscription and requires separate setup.
 
-![API Configuration Screen](ai-guide-02-api-config-top.png)
+![API Configuration Screen](02-api-configuration-empty.png)
 
 ### Step-by-Step: Getting Your API Key
 
@@ -87,6 +87,8 @@ You have two options:
 
 ⚠️ **Security Note**: Saved keys remain on your device only, but anyone with physical access to your computer could potentially retrieve them. Only use this option on trusted, personal devices.
 
+![API Key Saved](03-api-key-saved.png)
+
 ### Important Notes
 
 - **Billing**: New users may receive free trial credits. Otherwise, you'll need to add a payment method
@@ -101,7 +103,7 @@ The Create with AI workflow consists of three main steps:
 
 ### Step 1: Configure Your Presentation
 
-![Generate Presentation Form](ai-guide-04-generate-step.png)
+![Generate Presentation Form](04-generate-form-empty.png)
 
 #### Required Fields
 
@@ -134,7 +136,7 @@ The Create with AI workflow consists of three main steps:
 - Each key point guides the AI on content structure
 - Example: "What is cloud computing and its benefits"
 
-![Generate with Data](ai-guide-05-generate-filled.png)
+![Generate with Data](05-generate-form-filled.png)
 
 **Additional Options**
 
@@ -158,6 +160,10 @@ Once you've filled in the required fields:
 - "Generating your presentation with OpenAI..."
 - "Generating... (X slides created)"
 
+![Generation in Progress](06-generation-in-progress.png)
+
+**Example**: Here's a real example generating a presentation about "Introduction to Docker and Containerization" for software developers. The AI creates comprehensive slides with speaker notes in about 30-60 seconds.
+
 ### Step 3: Preview & Edit
 
 After generation, you'll see the **Preview** screen with:
@@ -169,11 +175,21 @@ After generation, you'll see the **Preview** screen with:
 - Make direct edits to the content
 - Changes are reflected immediately
 
+![Preview Generated Content](07-preview-generated-content.png)
+
+The preview screen shows your complete generated presentation in markdown format. You can scroll through and review all the content before proceeding.
+
 **Action Buttons**
 
 - **Refine with AI**: Make improvements using AI (see next section)
 - **Download MD**: Save the presentation as a markdown file
 - **Preview in Viewer**: View the presentation in full-screen mode
+
+**Editing Content**
+
+You can click directly in the markdown editor to make manual changes:
+
+![Editing Content](08-editing-content.png)
 
 **Refinement History**
 - Shows all refinements made to the presentation
@@ -206,6 +222,8 @@ Click the **"Refine with AI"** button after generating a presentation
 Press **`R`** key while viewing any presentation to open refinement mode
 
 ### Refinement Interface
+
+![Refine Screen Empty](09-refine-screen-empty.png)
 
 **Refinement Instructions** (Required)
 - Describe what you want to change
@@ -252,6 +270,18 @@ The interface provides clickable example refinements:
 4. Wait for AI to process (30-60 seconds)
 5. Review the updated presentation
 
+![Refinement Instructions Filled](10-refine-instructions-filled.png)
+
+**Example**: Here we're refining the Docker presentation by asking to "Add specific Docker commands and code examples to slides 4 and 8, showing how to build and run containers."
+
+![Refinement in Progress](11-refinement-in-progress.png)
+
+The AI processes your refinement request and updates the slides accordingly.
+
+![Refined Content with History](12-refined-content-with-history.png)
+
+After refinement, you can see the updated content and the refinement history at the bottom showing what changes were made and when.
+
 ### Refinement History
 
 Each refinement is tracked:
@@ -277,6 +307,37 @@ Each refinement is tracked:
 **Iterate**
 - Don't expect perfection on first try
 - Refine multiple times to get exactly what you want
+
+---
+
+## Viewing Your Presentation
+
+After generating and refining your presentation, click **"Preview in Viewer"** to see your slides in full presentation mode.
+
+### Slide 1: Title Slide
+
+![Viewer Slide 1](13-viewer-slide-1.png)
+
+The viewer displays your presentation in a clean, professional format perfect for presenting.
+
+### Slide 2: Content with Speaker Notes
+
+![Viewer Slide 2 with Speaker Notes](14-viewer-slide-2-with-speaker-notes.png)
+
+Speaker notes appear below each slide to help you during presentations.
+
+### Refined Slides with Code Examples
+
+![Viewer Slide with Docker Commands](15-viewer-slide-5-with-docker-commands.png)
+
+After refinement, slides include the requested Docker commands and code examples, making the presentation more practical and actionable.
+
+### Navigation
+
+- Press **Arrow Keys** or **Space** to navigate between slides
+- Press **Esc** to see grid view of all slides
+- Press **R** to refine the current presentation
+- Press **F** for fullscreen mode
 
 ---
 
