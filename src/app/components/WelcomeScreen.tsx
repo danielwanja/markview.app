@@ -30,9 +30,12 @@ export const WelcomeScreen = ({
       </button>
 
       <FileText className={`w-20 h-20 mb-6 ${themeStyles.accent}`} />
-      <h1 className={`text-4xl font-mono mb-4 ${themeStyles.title}`}>
+      <h1 className={`text-4xl font-mono mb-2 ${themeStyles.title}`}>
         MARKVIEW.APP
       </h1>
+      <div className={`text-xs font-mono mb-6 ${themeStyles.textSecondary} opacity-50`}>
+        v1.0.4
+      </div>
 
       {isLoading ? (
         <div className="flex flex-col items-center">
