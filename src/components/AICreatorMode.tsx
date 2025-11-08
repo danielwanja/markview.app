@@ -75,6 +75,7 @@ export function AICreatorMode({
     progressMessage,
     setRefinementPrompt,
     setError,
+    setGeneratedSlides,
     generateSlides,
     refineSlides,
   } = useSlideGeneration({ initialContent });
@@ -173,6 +174,7 @@ export function AICreatorMode({
             onRefine={() => setStep('refine')}
             onDownload={handleDownload}
             onPreview={() => onPreview(generatedSlides)}
+            onSlidesChange={setGeneratedSlides}
           />
         )}
 

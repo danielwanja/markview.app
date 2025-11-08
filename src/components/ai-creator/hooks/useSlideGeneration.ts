@@ -134,6 +134,7 @@ export const useSlideGeneration = ({ initialContent }: UseSlideGenerationProps) 
     progressMessage,
     setRefinementPrompt,
     setError,
+    setGeneratedSlides,
     generateSlides,
     refineSlides,
   };

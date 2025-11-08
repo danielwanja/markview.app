@@ -7,6 +7,7 @@ interface PreviewStepProps {
   onRefine: () => void;
   onDownload: () => void;
   onPreview: () => void;
+  onSlidesChange: (slides: string) => void;
 }
 
 export const PreviewStep = ({
@@ -16,6 +17,7 @@ export const PreviewStep = ({
   onRefine,
   onDownload,
   onPreview,
+  onSlidesChange,
 }: PreviewStepProps) => {
   return (
     <div className="max-w-6xl mx-auto">
@@ -54,10 +56,17 @@ export const PreviewStep = ({
 
       <div className="bg-purple-900/30 border-2 border-purple-500/30 rounded-xl p-6 md:p-8">
         <h2 className="text-2xl font-bold text-purple-100 mb-4 font-mono">Generated Presentation</h2>
-        <div className="bg-purple-950/50 rounded-lg p-6 border-2 border-purple-500/20">
-          <pre className="text-purple-100 font-mono text-sm whitespace-pre-wrap overflow-x-auto">
-            {generatedSlides}
-          </pre>
+        <p className="text-purple-300/70 text-sm font-mono mb-4">
+          Edit the content below. Your changes will be reflected in the preview.
+        </p>
+        <div className="bg-purple-950/50 rounded-lg border-2 border-purple-500/20">
+          <textarea
+            value={generatedSlides}
+            onChange={(e) => onSlidesChange(e.target.value)}
+            className="w-full min-h-[500px] p-6 bg-transparent text-purple-100 font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-purple-400/50 rounded-lg"
+            placeholder="Generated slides will appear here..."
+            spellCheck={false}
+          />
         </div>
 
         {refinementHistory.length > 0 && (
