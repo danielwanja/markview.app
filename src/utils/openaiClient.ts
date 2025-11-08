@@ -90,7 +90,7 @@ IMPORTANT FORMATTING RULES:
    - Add speaker notes at the end with "**Speaker Notes:**"
    - Separate each slide with exactly three dashes: "---"
 
-2. Start with a title slide that includes:   
+2. Start with a title slide that includes:
    - The presentation title
    - A subtitle or brief description in italics
 
@@ -101,6 +101,16 @@ IMPORTANT FORMATTING RULES:
 5. Make the content engaging, well-structured, and appropriate for the target audience
 
 6. Each slide should be complete and standalone
+
+7. IMAGE REFERENCES - CRITICAL RULES:
+   - If you include images, use LOCAL FILE REFERENCES ONLY
+   - Format: ![descriptive alt text](filename.extension)
+   - Use file extensions like: .png, .jpeg, .jpg, .gif, .svg, .webp
+   - Example: ![Sales growth chart](sales_chart.png)
+   - Example: ![Product mockup](design_mockup.jpeg)
+   - DO NOT use URLs: ![Image](https://example.com/image.png) ❌
+   - DO NOT use web links as image sources
+   - Use clear, descriptive filenames like: diagram.svg, chart.png, screenshot.jpg
 
 Generate the presentation now in markdown format:`;
 }
@@ -124,6 +134,16 @@ IMPORTANT FORMATTING RULES:
 - Use "# Slide Title" for slide titles
 - Maintain the professional structure
 - Make sure all slides remain complete and well-formatted
+
+IMAGE REFERENCES - CRITICAL RULES:
+- If you add or modify images, use LOCAL FILE REFERENCES ONLY
+- Format: ![descriptive alt text](filename.extension)
+- Use file extensions like: .png, .jpeg, .jpg, .gif, .svg, .webp
+- Example: ![Updated chart](revised_chart.png)
+- Example: ![New diagram](workflow_v2.svg)
+- DO NOT use URLs: ![Image](https://example.com/image.png) ❌
+- DO NOT use web links as image sources
+- Use clear, descriptive filenames
 
 Apply the refinement and return the complete updated presentation:`;
 }
