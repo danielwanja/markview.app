@@ -320,11 +320,11 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                       <Key className="w-4 h-4 text-purple-400" />
                     </div>
                     <div className="flex-1 space-y-2 text-xs font-mono text-purple-300/80">
-                      <p className="font-bold text-purple-200">🔒 Your Privacy is Protected</p>
-                      <p>• Your API key <span className="text-purple-100 font-bold">never leaves your browser</span></p>
-                      <p>• We do not see, store, or transmit your key to any server</p>
-                      <p>• By default, the key is cleared when you refresh the page</p>
-                      <p>• You can optionally save it to local storage for convenience</p>
+                      <p className="font-bold text-purple-200">🔒 API Key Usage & Privacy Notice</p>
+                      <p>• Your OpenAI API key is <span className="text-purple-100 font-bold">used solely to connect directly with OpenAI's servers</span> to generate your slides.</p>
+                      <p>• This application does <span className="text-purple-100 font-bold">not store or transmit</span> your API key to any server other than OpenAI for request processing.</p>
+                      <p>• By default, your API key is cleared from memory when you refresh or close the page.</p>
+                      <p>• You may optionally save your API key to your browser's local storage for convenience; in this case, it remains only on your device and is not shared elsewhere.</p>
                     </div>
                   </div>
                 </div>
