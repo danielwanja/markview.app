@@ -70,11 +70,11 @@ Once signed in, visit the API keys page:
 #### 3. Create a New API Key
 
 - Click **"+ Create new secret key"**
-- Give it a descriptive name (optional): e.g., "Markview Presentations"
+- Give it a descriptive name (optional): e.g., "Markview.app Presentations"
 - **Copy the key immediately** — you won't be able to see it again for security reasons
 - The key looks like: `sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`
 
-#### 4. Enter the Key in Markview
+#### 4. Enter the Key in Markview.app
 
 Paste your API key into the **"OPENAI API KEY"** field in the application.
 
@@ -93,7 +93,7 @@ You have two options:
 
 - **Billing**: New users may receive free trial credits. Otherwise, you'll need to add a payment method
 - **ChatGPT Plus ≠ API Access**: A ChatGPT Plus subscription does not include API usage — they're billed separately
-- **Your Key, Your Control**: Your API key connects directly to OpenAI. Markview never stores or transmits your key to any other server
+- **Your Key, Your Control**: Your API key connects directly to OpenAI. Markview.app never stores or transmits your key to any other server
 
 ---
 
@@ -345,10 +345,12 @@ After refinement, slides include the requested Docker commands and code examples
 
 ### Model Selection
 
-By default, Markview uses **GPT-4o** for generation. When enabled, you can:
-- See available models for your API key
-- Select from GPT-4o, GPT-4o-mini, or other available models
-- Automatically detects GPT-5 when available
+By default, Markview.app uses **GPT-4o** for generation. When enabled, you can:
+- At the moment the only model avaiable is GPT-4o.
+- Future functionality:
+  - See available models for your API key
+  - Select from GPT-4o, GPT-4o-mini, or other available models
+  - Automatically detects GPT-5 when available
 
 ### Direct Editing
 
@@ -414,12 +416,12 @@ By default, Markview uses **GPT-4o** for generation. When enabled, you can:
 
 **API Key Storage**
 - Stored only in your browser (if you choose to save it)
-- Never sent to Markview servers
+- Never sent to Markview.app servers
 - Only transmitted to OpenAI for API requests
 
 **Presentation Content**
 - Stored locally in your browser
-- Not uploaded to Markview servers
+- Not uploaded to Markview.app servers
 - Transmitted only to OpenAI for generation/refinement
 
 **Network Traffic**
@@ -693,7 +695,7 @@ Content goes here
 - Bullet point
 - Another point
 
----
+`---` (three hyphons)
 
 # Next Slide
 
@@ -770,12 +772,12 @@ No. The AI Creator uses the OpenAI **API**, which is separate from ChatGPT subsc
 ### How much does it cost?
 
 Costs depend on:
-- Model used (GPT-4o is more expensive than GPT-4o-mini)
+- Model used (GPT-4o (current) is more expensive than GPT-4o-mini)
 - Number of slides
 - Complexity of content
 - Whether speaker notes are included
 
-Typical presentation: $0.10 - $0.50
+Today (11/08/2025) I generated 46 ten page presentation and used 39,364 token which cost $0.82.
 
 ### Can I use this offline?
 
