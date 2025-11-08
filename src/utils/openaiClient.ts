@@ -329,3 +329,79 @@ export async function refinePresentationWithOpenAI(
   return await callOpenAI(apiKey, model, prompt, onProgress);
 }
 
+export interface OpenAIModel {
+  id: string;
+  object: string;
+  created: number;
+  owned_by: string;
+}
+
+/**
+ * Fetches the list of available models from OpenAI API
+ */
+export async function fetchAvailableModels(apiKey: string): Promise<OpenAIModel[]> {
+  if (!apiKey || apiKey.trim() === '') {
+    throw new AIGenerationError({
+      message: 'API key is required to fetch models',
+      code: 'MISSING_API_KEY',
+      isRetryable: false,
+    });
+  }
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/models', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const aiError = parseOpenAIError({ ...errorData, status: response.status });
+      throw new AIGenerationError(aiError);
+    }
+
+    const data = await response.json();
+    
+    // Filter for GPT models that are suitable for chat completions
+    // Prioritize GPT-4 and GPT-3.5 models
+    const models = data.data || [];
+    const chatModels = models.filter((model: OpenAIModel) => {
+      const id = model.id.toLowerCase();
+      return (
+        id.includes('gpt-4') || 
+        id.includes('gpt-3.5') ||
+        id.includes('o1') ||
+        id.includes('o3')
+      ) && !id.includes('instruct') && !id.includes('vision');
+    });
+
+    // Sort models: GPT-4 variants first, then GPT-3.5, then others
+    chatModels.sort((a: OpenAIModel, b: OpenAIModel) => {
+      const aId = a.id.toLowerCase();
+      const bId = b.id.toLowerCase();
+      
+      // Prioritize o1 and o3 models
+      if (aId.includes('o1') || aId.includes('o3')) return -1;
+      if (bId.includes('o1') || bId.includes('o3')) return 1;
+      
+      // Then GPT-4
+      if (aId.includes('gpt-4') && !bId.includes('gpt-4')) return -1;
+      if (bId.includes('gpt-4') && !aId.includes('gpt-4')) return 1;
+      
+      // Then by name alphabetically
+      return a.id.localeCompare(b.id);
+    });
+
+    return chatModels;
+  } catch (error) {
+    if (error instanceof AIGenerationError) {
+      throw error;
+    }
+
+    const aiError = parseOpenAIError(error);
+    throw new AIGenerationError(aiError);
+  }
+}
+

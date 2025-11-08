@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2, AlertCircle, Loader2 } from 'lucide-react';
 import { AI_MODELS, PresentationRequest } from '../types/ai';
-import { generatePresentationWithOpenAI, refinePresentationWithOpenAI, AIError } from '../utils/openaiClient';
+import { generatePresentationWithOpenAI, refinePresentationWithOpenAI, AIError, fetchAvailableModels, OpenAIModel } from '../utils/openaiClient';
 
 interface AICreatorModeProps {
   onClose: () => void;
@@ -17,6 +17,9 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
   );
   const [apiKey, setApiKey] = useState<string>(initialApiKey);
   const [selectedModel, setSelectedModel] = useState('gpt-4o');
+  const [availableModels, setAvailableModels] = useState<OpenAIModel[]>([]);
+  const [isLoadingModels, setIsLoadingModels] = useState(false);
+  const [modelsFetchError, setModelsFetchError] = useState<string | null>(null);
 
   // Update API key in parent when it changes
   const updateApiKey = (newKey: string) => {
@@ -47,6 +50,47 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
       setGeneratedSlides(initialContent);
     }
   }, [initialContent]);
+
+  // Fetch available models when API key changes
+  useEffect(() => {
+    const loadModels = async () => {
+      if (!apiKey || apiKey.trim().length === 0) {
+        setAvailableModels([]);
+        setModelsFetchError(null);
+        return;
+      }
+
+      setIsLoadingModels(true);
+      setModelsFetchError(null);
+
+      try {
+        const models = await fetchAvailableModels(apiKey);
+        setAvailableModels(models);
+        
+        // Set default model if current selection is not in the list
+        if (models.length > 0) {
+          const modelExists = models.some(m => m.id === selectedModel);
+          if (!modelExists) {
+            // Try to find gpt-4o, gpt-4o-mini, or just use the first model
+            const defaultModel = models.find(m => m.id === 'gpt-4o') ||
+                               models.find(m => m.id === 'gpt-4o-mini') ||
+                               models[0];
+            setSelectedModel(defaultModel.id);
+          }
+        }
+      } catch (err: any) {
+        console.error('Failed to fetch models:', err);
+        setModelsFetchError(err.message || 'Failed to fetch models');
+        // Fall back to hard-coded models
+        setAvailableModels([]);
+      } finally {
+        setIsLoadingModels(false);
+      }
+    };
+
+    loadModels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiKey]); // Only re-fetch when API key changes, not when selectedModel changes
 
   const hasApiKey = apiKey.trim().length > 0;
 
@@ -240,17 +284,57 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                   <label className="block text-sm font-bold text-purple-300 mb-2 font-mono">
                     SELECT MODEL
                   </label>
-                  <select
-                    value={selectedModel}
-                    onChange={(e) => setSelectedModel(e.target.value)}
-                    className="w-full px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 font-mono focus:outline-none focus:border-purple-400 transition-colors"
-                  >
-                    {AI_MODELS.openai.map((model) => (
-                      <option key={model.id} value={model.id}>
-                        {model.name} - {model.description}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      disabled={!hasApiKey || isLoadingModels}
+                      className={`w-full px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 font-mono focus:outline-none focus:border-purple-400 transition-colors ${
+                        (!hasApiKey || isLoadingModels) ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                    >
+                      {isLoadingModels && (
+                        <option value="">Loading models...</option>
+                      )}
+                      {!hasApiKey && !isLoadingModels && (
+                        <option value="">Enter API key first</option>
+                      )}
+                      {hasApiKey && !isLoadingModels && availableModels.length === 0 && (
+                        AI_MODELS.openai.map((model) => (
+                          <option key={model.id} value={model.id}>
+                            {model.name} - {model.description}
+                          </option>
+                        ))
+                      )}
+                      {hasApiKey && !isLoadingModels && availableModels.length > 0 && (
+                        availableModels.map((model) => (
+                          <option key={model.id} value={model.id}>
+                            {model.id}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    {isLoadingModels && (
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                        <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
+                      </div>
+                    )}
+                  </div>
+                  {modelsFetchError && (
+                    <p className="mt-2 text-xs text-yellow-300/80 font-mono">
+                      ⚠️ Could not fetch models: {modelsFetchError}. Using fallback list.
+                    </p>
+                  )}
+                  {!hasApiKey && (
+                    <p className="mt-2 text-xs text-purple-300/60 font-mono">
+                      Model selection will be enabled after entering your API key
+                    </p>
+                  )}
+                  {hasApiKey && availableModels.length > 0 && (
+                    <p className="mt-2 text-xs text-purple-300/60 font-mono">
+                      Showing {availableModels.length} available model{availableModels.length !== 1 ? 's' : ''} for your API key
+                    </p>
+                  )}
                 </div>
 
                 <button
