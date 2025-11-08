@@ -27,7 +27,10 @@ function App() {
   const [toolbarVisible, setToolbarVisible] = useState(true);
   const [showAIMode, setShowAIMode] = useState(false);
   const [isAIGenerated, setIsAIGenerated] = useState(false);
-  const [aiApiKey, setAiApiKey] = useState<string>('');
+  const [aiApiKey, setAiApiKey] = useState<string>(() => {
+    // Initialize from local storage if available
+    return localStorage.getItem('markview_openai_api_key') || '';
+  });
   const contentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);

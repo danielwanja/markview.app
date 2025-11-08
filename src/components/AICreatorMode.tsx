@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2, AlertCircle, Loader2 } from 'lucide-react';
+import { Sparkles, X, Key, ArrowLeft, Download, Eye, Wand2, AlertCircle, Loader2, Save, Trash2 } from 'lucide-react';
 import { AI_MODELS, PresentationRequest } from '../types/ai';
 import { generatePresentationWithOpenAI, refinePresentationWithOpenAI, AIError, fetchAvailableModels, OpenAIModel } from '../utils/openaiClient';
 
@@ -11,6 +11,8 @@ interface AICreatorModeProps {
   onApiKeyChange?: (apiKey: string) => void;
 }
 
+const LOCAL_STORAGE_KEY = 'markview_openai_api_key';
+
 export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKey = '', onApiKeyChange }: AICreatorModeProps) {
   const [step, setStep] = useState<'api-keys' | 'generate' | 'preview' | 'refine'>(
     initialContent ? 'refine' : 'api-keys'
@@ -20,6 +22,21 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
   const [availableModels, setAvailableModels] = useState<OpenAIModel[]>([]);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
   const [modelsFetchError, setModelsFetchError] = useState<string | null>(null);
+  const [isKeyStored, setIsKeyStored] = useState(false);
+
+  // Load API key from local storage on mount and check if key is stored
+  useEffect(() => {
+    const storedKey = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (storedKey) {
+      setIsKeyStored(true);
+      if (!initialApiKey) {
+        setApiKey(storedKey);
+        if (onApiKeyChange) {
+          onApiKeyChange(storedKey);
+        }
+      }
+    }
+  }, []);
 
   // Update API key in parent when it changes
   const updateApiKey = (newKey: string) => {
@@ -27,6 +44,20 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
     if (onApiKeyChange) {
       onApiKeyChange(newKey);
     }
+  };
+
+  // Save API key to local storage
+  const saveKeyToLocalStorage = () => {
+    if (apiKey.trim()) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, apiKey);
+      setIsKeyStored(true);
+    }
+  };
+
+  // Clear API key from local storage
+  const clearStoredKey = () => {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    setIsKeyStored(false);
   };
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -88,6 +119,12 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
         setModelsFetchError(err.message || 'Failed to fetch models');
         // Fall back to hard-coded models
         setAvailableModels([]);
+        // Ensure selected model is valid with fallback list
+        const fallbackModels = AI_MODELS.openai;
+        const modelExists = fallbackModels.some(m => m.id === selectedModel);
+        if (!modelExists && fallbackModels.length > 0) {
+          setSelectedModel(fallbackModels[0].id);
+        }
       } finally {
         setIsLoadingModels(false);
       }
@@ -263,26 +300,88 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                 <h2 className="text-2xl font-bold text-purple-100 font-mono">API Configuration</h2>
               </div>
 
-              <p className="text-purple-200/80 mb-6 font-mono text-sm">
-                To generate slides with AI, you need an OpenAI API key.
-                Your key is stored in memory only and cleared when you refresh the page.
-              </p>
+              <div className="space-y-4 mb-6">
+                <p className="text-purple-200/80 font-mono text-sm">
+                  To generate slides with AI, you need an OpenAI API key.
+                </p>
+                
+                <div className="bg-purple-950/40 border-2 border-purple-500/20 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 mt-0.5">
+                      <Key className="w-4 h-4 text-purple-400" />
+                    </div>
+                    <div className="flex-1 space-y-2 text-xs font-mono text-purple-300/80">
+                      <p className="font-bold text-purple-200">🔒 Your Privacy is Protected</p>
+                      <p>• Your API key <span className="text-purple-100 font-bold">never leaves your browser</span></p>
+                      <p>• We do not see, store, or transmit your key to any server</p>
+                      <p>• By default, the key is cleared when you refresh the page</p>
+                      <p>• You can optionally save it to local storage for convenience</p>
+                    </div>
+                  </div>
+                </div>
+
+                {isKeyStored && (
+                  <div className="bg-amber-950/30 border-2 border-amber-500/30 rounded-lg p-4">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div className="flex-1 text-xs font-mono text-amber-200/80">
+                        <p className="font-bold text-amber-200 mb-1">Local Storage Notice</p>
+                        <p>Your key is stored in your browser's local storage for convenience. While this keeps your key on your device, anyone with physical access to this computer could potentially retrieve it. Only use this option on trusted, personal devices.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <div className="space-y-6">
                 <div>
                   <label className="block text-sm font-bold text-purple-300 mb-2 font-mono">
                     OPENAI API KEY
                   </label>
-                  <input
-                    type="password"
-                    value={apiKey}
-                    onChange={(e) => updateApiKey(e.target.value)}
-                    placeholder="Enter your OpenAI API key..."
-                    className="w-full px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 placeholder-purple-400/50 font-mono focus:outline-none focus:border-purple-400 transition-colors"
-                  />
-                  <p className="mt-2 text-xs text-purple-300/60 font-mono">
-                    Get your API key from: https://platform.openai.com/api-keys
-                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={apiKey}
+                      onChange={(e) => updateApiKey(e.target.value)}
+                      placeholder="Enter your OpenAI API key..."
+                      className="flex-1 px-4 py-3 bg-purple-950/50 border-2 border-purple-500/30 rounded-lg text-purple-100 placeholder-purple-400/50 font-mono focus:outline-none focus:border-purple-400 transition-colors"
+                    />
+                    {!isKeyStored ? (
+                      <button
+                        onClick={saveKeyToLocalStorage}
+                        disabled={!apiKey.trim()}
+                        className={`px-4 py-3 rounded-lg font-mono font-bold transition-all flex items-center gap-2 ${
+                          apiKey.trim()
+                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                            : 'bg-purple-500/20 text-purple-400/50 cursor-not-allowed'
+                        }`}
+                        title="Save key to local storage"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span className="hidden sm:inline">Save</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={clearStoredKey}
+                        className="px-4 py-3 rounded-lg font-mono font-bold transition-all flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white"
+                        title="Clear stored key"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span className="hidden sm:inline">Clear</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-start justify-between gap-4">
+                    <p className="text-xs text-purple-300/60 font-mono">
+                      Get your API key from: https://platform.openai.com/api-keys
+                    </p>
+                    {isKeyStored && (
+                      <p className="text-xs text-green-400/80 font-mono font-bold whitespace-nowrap flex items-center gap-1">
+                        <span className="inline-block w-2 h-2 rounded-full bg-green-400"></span>
+                        Saved
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div>

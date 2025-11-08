@@ -221,24 +221,40 @@ async function callOpenAI(
   }
 
   try {
+    // Newer models (gpt-4o, gpt-4-turbo, etc.) use max_completion_tokens
+    // Older models use max_tokens
+    const isNewerModel = model.includes('gpt-4o') || 
+                         model.includes('gpt-4-turbo') || 
+                         model.includes('gpt-5') ||
+                         model.includes('o1') ||
+                         model.includes('o3');
+    
+    const requestBody: any = {
+      model: model,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+      temperature: 0.2,
+      stream: false,
+    };
+    
+    // Use the appropriate token limit parameter based on model
+    if (isNewerModel) {
+      requestBody.max_completion_tokens = 4096;
+    } else {
+      requestBody.max_tokens = 4096;
+    }
+    
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model: model,
-        messages: [
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        max_tokens: 4096,
-        temperature: 0.2,
-        stream: false,
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
