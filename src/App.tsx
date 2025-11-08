@@ -430,7 +430,16 @@ function App() {
       onDragOver={handleDragOver}
     >
       {pages.length === 0 ? (
-        <div className="flex flex-col items-center justify-center min-h-screen px-4">
+        <div className="relative flex flex-col items-center justify-center min-h-screen px-4">
+          {/* Create with AI button - Top Right Corner */}
+          <button
+            onClick={() => setShowAIMode(true)}
+            className="absolute top-6 right-6 flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
+          >
+            <Sparkles className="w-4 h-4" />
+            Create with AI
+          </button>
+
           <FileText className={`w-20 h-20 mb-6 ${themeAccent}`} />
           <h1 className={`text-4xl font-mono mb-4 ${themeTitle}`}>
             MARKVIEW.APP
@@ -459,8 +468,8 @@ function App() {
                 {isMobile ? 'Upload a markdown file or use the URL method below' : 'Drop a markdown file, folder, or ZIP archive to begin'}
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center gap-4 mt-6">
-                {isMobile && (
+              {isMobile && (
+                <div className="mt-6">
                   <label className={`px-6 py-3 rounded-lg border-2 ${themeBorder} ${themeAccent} cursor-pointer hover:opacity-80 transition-opacity font-mono text-sm font-bold`}>
                     <input
                       type="file"
@@ -479,16 +488,8 @@ function App() {
                     />
                     Choose File
                   </label>
-                )}
-
-                <button
-                  onClick={() => setShowAIMode(true)}
-                  className="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Create with AI
-                </button>
-              </div>
+                </div>
+              )}
 
               {isMobile ? (
                 <div className={`mt-8 text-sm font-mono space-y-2 px-4 ${themeTextSecondary}`}>
