@@ -14,15 +14,24 @@ interface AICreatorModeProps {
 const LOCAL_STORAGE_KEY = 'markview_openai_api_key';
 
 export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKey = '', onApiKeyChange }: AICreatorModeProps) {
+  // Load API key from local storage first to determine initial step
+  const getInitialApiKey = () => {
+    if (initialApiKey) return initialApiKey;
+    const storedKey = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return storedKey || '';
+  };
+
+  const initialKey = getInitialApiKey();
+  
   const [step, setStep] = useState<'api-keys' | 'generate' | 'preview' | 'refine'>(
-    initialContent ? 'refine' : 'api-keys'
+    initialContent && initialKey ? 'refine' : 'api-keys'
   );
-  const [apiKey, setApiKey] = useState<string>(initialApiKey);
+  const [apiKey, setApiKey] = useState<string>(initialKey);
   const [selectedModel, setSelectedModel] = useState('gpt-4o');
   const [availableModels, setAvailableModels] = useState<OpenAIModel[]>([]);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
   const [modelsFetchError, setModelsFetchError] = useState<string | null>(null);
-  const [isKeyStored, setIsKeyStored] = useState(false);
+  const [isKeyStored, setIsKeyStored] = useState(!!initialKey);
   const [showExitModal, setShowExitModal] = useState(false);
 
   // Load API key from local storage on mount and check if key is stored
@@ -309,9 +318,25 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                 <h2 className="text-2xl font-bold text-purple-100 font-mono">API Configuration</h2>
               </div>
 
+              {initialContent && (
+                <div className="mb-6 p-4 bg-blue-900/30 border-2 border-blue-500/50 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Sparkles className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-blue-200 font-bold font-mono text-sm mb-1">
+                        Refine Your Presentation
+                      </p>
+                      <p className="text-blue-200/80 font-mono text-xs">
+                        You're about to refine an existing presentation. Enter your API key to continue.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-4 mb-6">
                 <p className="text-purple-200/80 font-mono text-sm">
-                  To generate slides with AI, you need an OpenAI API key.
+                  To {initialContent ? 'refine your presentation' : 'generate slides'} with AI, you need an OpenAI API key.
                 </p>
                 
                 <div className="bg-purple-950/40 border-2 border-purple-500/20 rounded-lg p-4">
@@ -453,7 +478,7 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                 )}
 
                 <button
-                  onClick={() => setStep('generate')}
+                  onClick={() => setStep(initialContent ? 'refine' : 'generate')}
                   disabled={!hasApiKey}
                   className={`w-full py-4 rounded-lg font-mono font-bold transition-all ${
                     hasApiKey
@@ -461,7 +486,7 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
                       : 'bg-purple-500/20 text-purple-400/50 cursor-not-allowed'
                   }`}
                 >
-                  Continue to Generation
+                  {initialContent ? 'Continue to Refinement' : 'Continue to Generation'}
                 </button>
               </div>
             </div>

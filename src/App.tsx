@@ -172,7 +172,10 @@ function App() {
         return;
       }
 
-      if (e.key === 'f') {
+      if (e.key === 'r') {
+        e.preventDefault();
+        setShowAIMode(true);
+      } else if (e.key === 'f') {
         e.preventDefault();
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch((err) => {
@@ -515,6 +518,7 @@ function App() {
                   <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
                   <p>F : Fullscreen mode</p>
                   <p>H : Open help documentation</p>
+                  <p>R : Refine with AI</p>
                   <p>Ctrl+C : Reset application</p>
                 </div>
               )}
@@ -568,15 +572,13 @@ function App() {
                   MARKVIEW.APP
                 </h1>
                 <div className="flex items-center gap-2">
-                  {isAIGenerated && (
-                    <button
-                      onClick={() => setShowAIMode(true)}
-                      className="p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all"
-                      aria-label="Refine with AI"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => setShowAIMode(true)}
+                    className="p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all"
+                    aria-label="Refine with AI"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </button>
                   <div className={`text-xs font-mono ${themeAccent}`}>
                     {currentPage + 1}/{pages.length}
                   </div>
@@ -588,15 +590,13 @@ function App() {
                   MARKVIEW.APP
                 </h1>
                 <div className="flex items-center gap-4">
-                  {isAIGenerated && (
-                    <button
-                      onClick={() => setShowAIMode(true)}
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      Refine with AI
-                    </button>
-                  )}
+                  <button
+                    onClick={() => setShowAIMode(true)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all shadow-lg hover:shadow-purple-500/50"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Refine with AI
+                  </button>
                   <div className={`text-sm font-mono ${themeAccent}`}>
                     Page {currentPage + 1} / {pages.length}
                   </div>
@@ -626,7 +626,7 @@ function App() {
           {!isMobile && (
             <footer className={`px-8 py-3 border-t text-xs font-mono ${themeBorder} ${themeBg} ${themeTextSecondary} backdrop-blur-sm`}>
               <div className="flex justify-between items-center">
-                <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | T : Theme | W : Wrap Code | M : Margins | F : Fullscreen | H : Help | Ctrl+C : Reset</span>
+                <span>← → Space : Navigate | Home/End : First/Last | Esc : Grid | ↑ ↓ PgUp/PgDn : Scroll | T : Theme | W : Wrap Code | M : Margins | F : Fullscreen | H : Help | R : Refine with AI | Ctrl+C : Reset</span>
                 <div className="flex items-center gap-4">
                   <span>{themeName} MODE</span>
                   {codeWrap && <span className={`${themeAccent} font-bold`}>WRAP ON</span>}
@@ -888,7 +888,7 @@ function App() {
             setIsAIGenerated(true);
             setShowAIMode(false);
           }}
-          initialContent={isAIGenerated ? content : undefined}
+          initialContent={content || undefined}
           initialApiKey={aiApiKey}
           onApiKeyChange={setAiApiKey}
         />
