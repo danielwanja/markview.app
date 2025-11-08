@@ -154,7 +154,18 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showGrid || pages.length === 0) {
+      // Don't trigger shortcuts when AI Mode is open or when user is typing in input fields
+      if (showAIMode || showGrid || pages.length === 0) {
+        return;
+      }
+
+      // Prevent shortcuts when user is focused on input, textarea, or contentEditable elements
+      const target = e.target as HTMLElement;
+      if (target && (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable
+      )) {
         return;
       }
 
@@ -249,7 +260,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, pages.length, showGrid]);
+  }, [currentPage, pages.length, showGrid, showAIMode]);
 
   useEffect(() => {
     if (showMarginNotification) {

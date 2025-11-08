@@ -83,15 +83,15 @@ ${keyPoints.filter((p: string) => p.trim()).map((p: string, i: number) => `${i +
 IMPORTANT FORMATTING RULES:
 1. Format each slide using this EXACT structure:
    - Use "# Slide Title" for the slide title (single # only)
-   - Use bullet points or paragraphs for content
+   - Use bullet points and one paragraph of relevant information for each bullet point for content
    - Add speaker notes at the end with "**Speaker Notes:**"
    - Separate each slide with exactly three dashes: "---"
 
-2. Start with a title slide that includes:
+2. Start with a title slide that includes:   
    - The presentation title
    - A subtitle or brief description in italics
 
-3. End with a conclusion or call-to-action slide
+3. End with a conclusion or call-to-action slide, followed by a slide with relevant links, references and sources used.
 
 4. ${includeExamples ? 'Include relevant examples and case studies' : 'Focus on key concepts without extensive examples'}
 
@@ -236,7 +236,7 @@ async function callOpenAI(
           },
         ],
         max_tokens: 4096,
-        temperature: 0.7,
+        temperature: 0.2,
         stream: false,
       }),
     });
