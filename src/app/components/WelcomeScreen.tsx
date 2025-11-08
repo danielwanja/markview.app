@@ -105,7 +105,7 @@ export const WelcomeScreen = ({
             </div>
           )}
 
-          <div className={`mt-8 px-6 py-4 rounded-lg border max-w-2xl mx-4 ${themeStyles.infoBg}`}>
+          <div className={`mt-8 px-6 py-4 rounded-lg border max-w-4xl mx-4 ${themeStyles.infoBg}`}>
             <p className="font-mono text-sm font-bold mb-2">Load from URL:</p>
             <p className="font-mono text-xs break-all">
               {window.location.origin}/@/&lt;file-url&gt;
@@ -119,6 +119,14 @@ export const WelcomeScreen = ({
                 className={`${themeStyles.accent} hover:opacity-80 underline transition-opacity break-all`}
               >
                 https://markview.app/@/https://n-so.com/assets/markview/user-guide.zip
+              </a>
+            </p>
+            <p className="font-mono text-xs mt-3">
+             ✨ AI Creator Guide: <a
+                href="https://markview.app/@/https://markview.app/ai-creator-user-guide.zip"
+                className={`${themeStyles.accent} hover:opacity-80 underline transition-opacity break-all`}
+              >
+                https://markview.app/@/https://markview.app/ai-creator-user-guide.zip
               </a>
             </p>
           </div>
