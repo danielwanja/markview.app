@@ -1,5 +1,8 @@
 import { PresentationRequest } from '../types/ai';
 
+// Feature flag to control model selection
+export const allowModelSelection = false;
+
 export interface AIError {
   message: string;
   code: string;
