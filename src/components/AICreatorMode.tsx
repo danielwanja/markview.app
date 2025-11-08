@@ -70,10 +70,12 @@ export function AICreatorMode({
     generatedSlides,
     refinementPrompt,
     refinementHistory,
+    includeSpeakerNotes,
     isGenerating,
     error,
     progressMessage,
     setRefinementPrompt,
+    setIncludeSpeakerNotes,
     setError,
     setGeneratedSlides,
     generateSlides,
@@ -182,10 +184,12 @@ export function AICreatorMode({
           <RefineStep
             refinementPrompt={refinementPrompt}
             refinementHistory={refinementHistory}
+            includeSpeakerNotes={includeSpeakerNotes}
             isGenerating={isGenerating}
             error={error}
             progressMessage={progressMessage}
             onPromptChange={setRefinementPrompt}
+            onSpeakerNotesChange={setIncludeSpeakerNotes}
             onRefine={handleRefine}
             onBack={() => setStep('preview')}
             onClearError={() => setError(null)}

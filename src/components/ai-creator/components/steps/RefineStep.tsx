@@ -6,10 +6,12 @@ import { ProgressDisplay } from '../ProgressDisplay';
 interface RefineStepProps {
   refinementPrompt: string;
   refinementHistory: Array<{prompt: string; timestamp: Date}>;
+  includeSpeakerNotes: boolean;
   isGenerating: boolean;
   error: AIError | null;
   progressMessage: string;
   onPromptChange: (prompt: string) => void;
+  onSpeakerNotesChange: (include: boolean) => void;
   onRefine: () => void;
   onBack: () => void;
   onClearError: () => void;
@@ -18,10 +20,12 @@ interface RefineStepProps {
 export const RefineStep = ({
   refinementPrompt,
   refinementHistory,
+  includeSpeakerNotes,
   isGenerating,
   error,
   progressMessage,
   onPromptChange,
+  onSpeakerNotesChange,
   onRefine,
   onBack,
   onClearError,
@@ -123,6 +127,19 @@ export const RefineStep = ({
               </div>
             </div>
           )}
+
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              id="includeSpeakerNotesRefine"
+              checked={includeSpeakerNotes}
+              onChange={(e) => onSpeakerNotesChange(e.target.checked)}
+              className="w-5 h-5"
+            />
+            <label htmlFor="includeSpeakerNotesRefine" className="text-purple-200 font-mono text-sm">
+              Include speaker notes
+            </label>
+          </div>
 
           <button
             onClick={onRefine}

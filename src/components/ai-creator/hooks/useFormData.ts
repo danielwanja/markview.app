@@ -9,6 +9,7 @@ export const useFormData = () => {
     keyPoints: [''],
     tone: 'professional',
     includeExamples: true,
+    includeSpeakerNotes: true,
   });
 
   const addKeyPoint = () => {

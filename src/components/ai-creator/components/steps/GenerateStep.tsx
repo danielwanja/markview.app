@@ -161,6 +161,19 @@ export const GenerateStep = ({
             </label>
           </div>
 
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              id="includeSpeakerNotes"
+              checked={formData.includeSpeakerNotes}
+              onChange={(e) => onFormDataChange({ ...formData, includeSpeakerNotes: e.target.checked })}
+              className="w-5 h-5"
+            />
+            <label htmlFor="includeSpeakerNotes" className="text-purple-200 font-mono text-sm">
+              Include speaker notes
+            </label>
+          </div>
+
           <button
             onClick={onGenerate}
             disabled={isGenerating || !formData.topic || !formData.targetAudience}

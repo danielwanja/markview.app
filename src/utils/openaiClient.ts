@@ -73,7 +73,7 @@ export function validateRefinementRequest(data: {
  * Builds the prompt for initial presentation generation
  */
 export function buildGenerationPrompt(request: PresentationRequest): string {
-  const { topic, targetAudience, numberOfSlides, keyPoints, tone, includeExamples } = request;
+  const { topic, targetAudience, numberOfSlides, keyPoints, tone, includeExamples, includeSpeakerNotes } = request;
 
   return `Create a professional presentation with exactly ${numberOfSlides} slides about: ${topic}
 
@@ -86,8 +86,8 @@ ${keyPoints.filter((p: string) => p.trim()).map((p: string, i: number) => `${i +
 IMPORTANT FORMATTING RULES:
 1. Format each slide using this EXACT structure:
    - Use "# Slide Title" for the slide title (single # only)
-   - Use bullet points and one paragraph of relevant information for each bullet point for content
-   - Add speaker notes at the end with "**Speaker Notes:**"
+   - Use bullet points and one paragraph of relevant information for each bullet point for content${includeSpeakerNotes !== false ? `
+   - Add speaker notes at the end with "**Speaker Notes:**"` : ''}
    - Separate each slide with exactly three dashes: "---"
 
 2. Start with a title slide that includes:
@@ -116,7 +116,7 @@ Generate the presentation now in markdown format:`;
 /**
  * Builds the prompt for presentation refinement
  */
-export function buildRefinementPrompt(currentContent: string, refinementPrompt: string): string {
+export function buildRefinementPrompt(currentContent: string, refinementPrompt: string, includeSpeakerNotes: boolean = true): string {
   return `You are refining an existing presentation. Here is the current content:
 
 ${currentContent}
@@ -127,8 +127,9 @@ The user has requested the following refinement:
 Please modify the presentation according to these instructions while maintaining the overall structure and format.
 
 IMPORTANT FORMATTING RULES:
-- Keep the markdown format with "---" separating slides
-- Keep "**Speaker Notes:**" for presenter notes
+- Keep the markdown format with "---" separating slides${includeSpeakerNotes ? `
+- Keep "**Speaker Notes:**" for presenter notes` : `
+- Remove any "**Speaker Notes:**" sections if present`}
 - Use "# Slide Title" for slide titles
 - Maintain the professional structure
 - Make sure all slides remain complete and well-formatted
@@ -344,6 +345,7 @@ export async function refinePresentationWithOpenAI(
   model: string,
   currentContent: string,
   refinementPrompt: string,
+  includeSpeakerNotes: boolean = true,
   onProgress?: (content: string) => void
 ): Promise<string> {
   // Validate request
@@ -357,7 +359,7 @@ export async function refinePresentationWithOpenAI(
   }
 
   // Build prompt
-  const prompt = buildRefinementPrompt(currentContent, refinementPrompt);
+  const prompt = buildRefinementPrompt(currentContent, refinementPrompt, includeSpeakerNotes);
 
   // Call OpenAI
   return await callOpenAI(apiKey, model, prompt, onProgress);

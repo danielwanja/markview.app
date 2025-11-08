@@ -51,6 +51,7 @@ export interface PresentationRequest {
   keyPoints: string[];
   tone?: 'professional' | 'casual' | 'academic' | 'creative';
   includeExamples?: boolean;
+  includeSpeakerNotes?: boolean;
 }
 
 export interface GenerationResponse {

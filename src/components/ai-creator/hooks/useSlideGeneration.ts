@@ -10,6 +10,7 @@ export const useSlideGeneration = ({ initialContent }: UseSlideGenerationProps) 
   const [generatedSlides, setGeneratedSlides] = useState<string>(initialContent || '');
   const [refinementPrompt, setRefinementPrompt] = useState<string>('');
   const [refinementHistory, setRefinementHistory] = useState<Array<{prompt: string; timestamp: Date}>>([]);
+  const [includeSpeakerNotes, setIncludeSpeakerNotes] = useState<boolean>(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<AIError | null>(null);
   const [progressMessage, setProgressMessage] = useState<string>('');
@@ -91,6 +92,7 @@ export const useSlideGeneration = ({ initialContent }: UseSlideGenerationProps) 
         selectedModel,
         generatedSlides,
         refinementPrompt,
+        includeSpeakerNotes,
         (partialContent) => {
           setGeneratedSlides(partialContent);
           setProgressMessage('Applying refinements...');
@@ -129,10 +131,12 @@ export const useSlideGeneration = ({ initialContent }: UseSlideGenerationProps) 
     generatedSlides,
     refinementPrompt,
     refinementHistory,
+    includeSpeakerNotes,
     isGenerating,
     error,
     progressMessage,
     setRefinementPrompt,
+    setIncludeSpeakerNotes,
     setError,
     setGeneratedSlides,
     generateSlides,
