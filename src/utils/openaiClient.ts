@@ -370,6 +370,7 @@ export async function fetchAvailableModels(apiKey: string): Promise<OpenAIModel[
     const chatModels = models.filter((model: OpenAIModel) => {
       const id = model.id.toLowerCase();
       return (
+        id.includes('gpt-5') || 
         id.includes('gpt-4') || 
         id.includes('gpt-3.5') ||
         id.includes('o1') ||
@@ -377,20 +378,8 @@ export async function fetchAvailableModels(apiKey: string): Promise<OpenAIModel[
       ) && !id.includes('instruct') && !id.includes('vision');
     });
 
-    // Sort models: GPT-4 variants first, then GPT-3.5, then others
+    // Sort models alphabetically
     chatModels.sort((a: OpenAIModel, b: OpenAIModel) => {
-      const aId = a.id.toLowerCase();
-      const bId = b.id.toLowerCase();
-      
-      // Prioritize o1 and o3 models
-      if (aId.includes('o1') || aId.includes('o3')) return -1;
-      if (bId.includes('o1') || bId.includes('o3')) return 1;
-      
-      // Then GPT-4
-      if (aId.includes('gpt-4') && !bId.includes('gpt-4')) return -1;
-      if (bId.includes('gpt-4') && !aId.includes('gpt-4')) return 1;
-      
-      // Then by name alphabetically
       return a.id.localeCompare(b.id);
     });
 

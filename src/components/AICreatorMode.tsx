@@ -67,15 +67,20 @@ export function AICreatorMode({ onClose, onPreview, initialContent, initialApiKe
         const models = await fetchAvailableModels(apiKey);
         setAvailableModels(models);
         
-        // Set default model if current selection is not in the list
+        // Set default model, preferring GPT-5 if available
         if (models.length > 0) {
-          const modelExists = models.some(m => m.id === selectedModel);
-          if (!modelExists) {
-            // Try to find gpt-4o, gpt-4o-mini, or just use the first model
-            const defaultModel = models.find(m => m.id === 'gpt-4o') ||
-                               models.find(m => m.id === 'gpt-4o-mini') ||
-                               models[0];
-            setSelectedModel(defaultModel.id);
+          // Always try to find GPT-5 first, then fall back to gpt-4o, gpt-4o-mini, current selection, or first model
+          const gpt5Model = models.find(m => m.id.toLowerCase().includes('gpt-5'));
+          if (gpt5Model) {
+            setSelectedModel(gpt5Model.id);
+          } else {
+            const modelExists = models.some(m => m.id === selectedModel);
+            if (!modelExists) {
+              const defaultModel = models.find(m => m.id === 'gpt-4o') ||
+                                 models.find(m => m.id === 'gpt-4o-mini') ||
+                                 models[0];
+              setSelectedModel(defaultModel.id);
+            }
           }
         }
       } catch (err: any) {
