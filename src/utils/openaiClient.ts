@@ -102,15 +102,13 @@ IMPORTANT FORMATTING RULES:
 
 6. Each slide should be complete and standalone
 
-7. IMAGE REFERENCES - CRITICAL RULES:
-   - If you include images, use LOCAL FILE REFERENCES ONLY
-   - Format: ![descriptive alt text](filename.extension)
-   - Use file extensions like: .png, .jpeg, .jpg, .gif, .svg, .webp
-   - Example: ![Sales growth chart](sales_chart.png)
-   - Example: ![Product mockup](design_mockup.jpeg)
-   - DO NOT use URLs: ![Image](https://example.com/image.png) ❌
-   - DO NOT use web links as image sources
-   - Use clear, descriptive filenames like: diagram.svg, chart.png, screenshot.jpg
+7. IMAGES: You can include images in presentations using standard markdown format
+   - Format: ![descriptive alt text](image_source)
+   - Image sources can be external URLs or local file paths
+   - Example with URL: ![Sales chart](https://example.com/charts/sales.png)
+   - Example with local file: ![Product photo](product.jpg)
+   - Always provide descriptive alt text for accessibility
+   - Images enhance presentations but are optional
 
 Generate the presentation now in markdown format:`;
 }
@@ -135,15 +133,12 @@ IMPORTANT FORMATTING RULES:
 - Maintain the professional structure
 - Make sure all slides remain complete and well-formatted
 
-IMAGE REFERENCES - CRITICAL RULES:
-- If you add or modify images, use LOCAL FILE REFERENCES ONLY
-- Format: ![descriptive alt text](filename.extension)
-- Use file extensions like: .png, .jpeg, .jpg, .gif, .svg, .webp
-- Example: ![Updated chart](revised_chart.png)
-- Example: ![New diagram](workflow_v2.svg)
-- DO NOT use URLs: ![Image](https://example.com/image.png) ❌
-- DO NOT use web links as image sources
-- Use clear, descriptive filenames
+IMAGES: You can add or modify images using standard markdown format
+- Format: ![descriptive alt text](image_source)
+- Image sources can be external URLs or local file paths
+- Example with URL: ![Updated chart](https://example.com/charts/revised.png)
+- Example with local file: ![New diagram](workflow_v2.svg)
+- Always provide descriptive alt text for accessibility
 
 Apply the refinement and return the complete updated presentation:`;
 }
