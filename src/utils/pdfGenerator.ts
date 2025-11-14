@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import html2canvas from 'html2canvas';
 import { PDFConfig, PDFGenerationOptions, TOCEntry, PDFGenerationResult } from '../types/pdf';
 
 export class PDFGenerator {
@@ -47,13 +47,15 @@ export class PDFGenerator {
           this.addNewPage();
         }
 
-        this.renderPage(pages[i]);
+        await this.renderPageFromHTML(pages[i]);
 
         if (onProgress) {
           const progress = (this.config.includeTOC ? 10 : 0) + ((i + 1) * progressPerPage);
           onProgress(Math.min(progress, 100));
         }
       }
+
+      this.addPageNumbers();
 
       const blob = this.doc.output('blob');
       const url = URL.createObjectURL(blob);
@@ -74,21 +76,22 @@ export class PDFGenerator {
     let pageNum = this.config.includeTOC ? 2 : 1;
 
     pages.forEach((page, index) => {
-      const lines = page.split('\n');
-      for (const line of lines) {
-        const h1Match = line.match(/^# (.+)$/);
-        if (h1Match) {
-          this.tocEntries.push({
-            title: h1Match[1].trim(),
-            pageNumber: pageNum,
-          });
-          break;
-        }
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = page;
+
+      const h1 = tempDiv.querySelector('h1');
+      if (h1) {
+        this.tocEntries.push({
+          title: h1.textContent || 'Untitled',
+          pageNumber: pageNum,
+        });
       }
 
       if (this.config.layout === 'newpage' || index === pages.length - 1) {
         pageNum++;
       }
+
+      tempDiv.remove();
     });
   }
 
@@ -139,254 +142,110 @@ export class PDFGenerator {
     this.addNewPage();
   }
 
-  private renderPage(content: string): void {
-    const lines = content.split('\n');
-    let inCodeBlock = false;
-    let codeLines: string[] = [];
-    let inTable = false;
-    let tableLines: string[] = [];
+  private async renderPageFromHTML(htmlContent: string): Promise<void> {
+    const container = document.createElement('div');
+    container.style.position = 'absolute';
+    container.style.left = '-9999px';
+    container.style.top = '0';
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+    const orientation = this.config.orientation;
+    const widthPx = orientation === 'landscape' ? 1122 : 794;
 
-      if (line.startsWith('```')) {
-        if (!inCodeBlock) {
-          inCodeBlock = true;
-          codeLines = [];
-        } else {
-          this.renderCodeBlock(codeLines);
-          inCodeBlock = false;
-          codeLines = [];
+    container.style.width = `${widthPx}px`;
+    container.style.padding = '40px';
+    container.style.backgroundColor = 'white';
+    container.style.color = 'black';
+    container.style.fontFamily = 'monospace';
+    container.style.fontSize = '14px';
+    container.style.lineHeight = '1.6';
+    container.innerHTML = htmlContent;
+
+    const codeBlocks = container.querySelectorAll('pre, code');
+    codeBlocks.forEach((block) => {
+      (block as HTMLElement).style.backgroundColor = '#f5f5f5';
+      (block as HTMLElement).style.color = '#333';
+      (block as HTMLElement).style.padding = '8px';
+      (block as HTMLElement).style.borderRadius = '4px';
+    });
+
+    const tables = container.querySelectorAll('table');
+    tables.forEach((table) => {
+      (table as HTMLElement).style.borderCollapse = 'collapse';
+      (table as HTMLElement).style.width = '100%';
+      const cells = table.querySelectorAll('th, td');
+      cells.forEach((cell) => {
+        (cell as HTMLElement).style.border = '1px solid #ddd';
+        (cell as HTMLElement).style.padding = '8px';
+      });
+    });
+
+    document.body.appendChild(container);
+
+    try {
+      const canvas = await html2canvas(container, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 0,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const imgWidth = this.pageWidth - (2 * this.margin);
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      if (this.config.layout === 'continuous') {
+        let remainingHeight = imgHeight;
+        let sourceY = 0;
+        const sourceWidth = canvas.width;
+        const sourceHeightPerPage = (canvas.height * (this.pageHeight - 2 * this.margin)) / imgHeight;
+
+        while (remainingHeight > 0) {
+          if (sourceY > 0) {
+            this.addNewPage();
+          }
+
+          const availableHeight = this.pageHeight - 2 * this.margin - 10;
+          const heightToDraw = Math.min(remainingHeight, availableHeight);
+
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = sourceWidth;
+          tempCanvas.height = Math.min(sourceHeightPerPage, canvas.height - sourceY);
+
+          const ctx = tempCanvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(
+              canvas,
+              0, sourceY,
+              sourceWidth, tempCanvas.height,
+              0, 0,
+              sourceWidth, tempCanvas.height
+            );
+
+            const sliceData = tempCanvas.toDataURL('image/png');
+            this.doc.addImage(sliceData, 'PNG', this.margin, this.margin, imgWidth, heightToDraw);
+          }
+
+          sourceY += tempCanvas.height;
+          remainingHeight -= heightToDraw;
         }
-        continue;
-      }
-
-      if (inCodeBlock) {
-        codeLines.push(line);
-        continue;
-      }
-
-      const isTableLine = line.includes('|');
-      if (isTableLine && !inTable) {
-        inTable = true;
-        tableLines = [line];
-        continue;
-      } else if (isTableLine && inTable) {
-        tableLines.push(line);
-        continue;
-      } else if (!isTableLine && inTable) {
-        this.renderTable(tableLines);
-        inTable = false;
-        tableLines = [];
-      }
-
-      if (line.match(/^# /)) {
-        this.renderHeading(line.substring(2), 18, true);
-      } else if (line.match(/^## /)) {
-        this.renderHeading(line.substring(3), 14, true);
-      } else if (line.match(/^### /)) {
-        this.renderHeading(line.substring(4), 12, true);
-      } else if (line.match(/^[\*\-] /) || line.match(/^\d+\. /)) {
-        this.renderListItem(line);
-      } else if (line.match(/^> /)) {
-        this.renderBlockquote(line.substring(2));
-      } else if (line.match(/!\[.*?\]\(.*?\)/)) {
-        this.renderImage(line);
-      } else if (line.trim() !== '') {
-        this.renderParagraph(line);
       } else {
-        this.currentY += 3;
+        const maxHeight = this.pageHeight - (2 * this.margin) - 10;
+        let finalHeight = imgHeight;
+        let finalWidth = imgWidth;
+
+        if (imgHeight > maxHeight) {
+          finalHeight = maxHeight;
+          finalWidth = (canvas.width * maxHeight) / canvas.height;
+        }
+
+        this.doc.addImage(imgData, 'PNG', this.margin, this.margin, finalWidth, finalHeight);
       }
+
+    } finally {
+      document.body.removeChild(container);
     }
-
-    if (inTable) {
-      this.renderTable(tableLines);
-    }
-
-    this.addPageNumber();
-  }
-
-  private renderHeading(text: string, size: number, bold: boolean): void {
-    if (this.currentY > this.pageHeight - 40 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFontSize(size);
-    this.doc.setFont('helvetica', bold ? 'bold' : 'normal');
-    this.doc.setTextColor(0, 0, 0);
-
-    const lines = this.doc.splitTextToSize(text, this.pageWidth - 2 * this.margin);
-    lines.forEach((line: string) => {
-      this.doc.text(line, this.margin, this.currentY);
-      this.currentY += size * 0.5;
-    });
-
-    this.currentY += 5;
-  }
-
-  private renderParagraph(text: string): void {
-    if (this.currentY > this.pageHeight - 30 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFontSize(11);
-    this.doc.setFont('helvetica', 'normal');
-    this.doc.setTextColor(0, 0, 0);
-
-    const cleanText = this.parseInlineMarkdown(text);
-    const lines = this.doc.splitTextToSize(cleanText, this.pageWidth - 2 * this.margin);
-
-    lines.forEach((line: string) => {
-      if (this.currentY > this.pageHeight - 25 && this.config.layout === 'continuous') {
-        this.addNewPage();
-      }
-      this.doc.text(line, this.margin, this.currentY);
-      this.currentY += 6;
-    });
-
-    this.currentY += 2;
-  }
-
-  private renderListItem(text: string): void {
-    if (this.currentY > this.pageHeight - 30 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFontSize(11);
-    this.doc.setFont('helvetica', 'normal');
-    this.doc.setTextColor(0, 0, 0);
-
-    const cleanText = text.replace(/^[\*\-] /, '• ').replace(/^\d+\. /, (match) => match + ' ');
-    const lines = this.doc.splitTextToSize(cleanText, this.pageWidth - 2 * this.margin - 5);
-
-    lines.forEach((line: string, index: number) => {
-      if (this.currentY > this.pageHeight - 25 && this.config.layout === 'continuous') {
-        this.addNewPage();
-      }
-      this.doc.text(line, this.margin + (index > 0 ? 5 : 0), this.currentY);
-      this.currentY += 6;
-    });
-  }
-
-  private renderBlockquote(text: string): void {
-    if (this.currentY > this.pageHeight - 30 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFontSize(11);
-    this.doc.setFont('helvetica', 'italic');
-    this.doc.setTextColor(80, 80, 80);
-
-    const lines = this.doc.splitTextToSize(text, this.pageWidth - 2 * this.margin - 10);
-
-    this.doc.setDrawColor(150, 150, 150);
-    this.doc.setLineWidth(0.5);
-    const startY = this.currentY - 2;
-
-    lines.forEach((line: string) => {
-      if (this.currentY > this.pageHeight - 25 && this.config.layout === 'continuous') {
-        this.addNewPage();
-      }
-      this.doc.text(line, this.margin + 10, this.currentY);
-      this.currentY += 6;
-    });
-
-    this.doc.line(this.margin + 5, startY, this.margin + 5, this.currentY - 2);
-    this.currentY += 3;
-  }
-
-  private renderCodeBlock(lines: string[]): void {
-    if (this.currentY > this.pageHeight - 40 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFillColor(245, 245, 245);
-    const codeHeight = (lines.length * 5) + 8;
-
-    if (this.currentY + codeHeight > this.pageHeight - 20 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.rect(this.margin, this.currentY - 4, this.pageWidth - 2 * this.margin, codeHeight, 'F');
-
-    this.doc.setFontSize(9);
-    this.doc.setFont('courier', 'normal');
-    this.doc.setTextColor(50, 50, 50);
-
-    lines.forEach((line) => {
-      if (this.currentY > this.pageHeight - 25 && this.config.layout === 'continuous') {
-        this.addNewPage();
-        this.doc.setFillColor(245, 245, 245);
-        this.doc.rect(this.margin, this.currentY - 4, this.pageWidth - 2 * this.margin, 10, 'F');
-      }
-      this.doc.text(line || ' ', this.margin + 3, this.currentY);
-      this.currentY += 5;
-    });
-
-    this.currentY += 8;
-  }
-
-  private renderTable(lines: string[]): void {
-    if (lines.length < 2) return;
-
-    const headerLine = lines[0];
-    const headers = headerLine.split('|').map(cell => cell.trim()).filter(cell => cell);
-
-    const dataLines = lines.slice(2);
-    const rows = dataLines.map(line =>
-      line.split('|').map(cell => cell.trim()).filter(cell => cell)
-    );
-
-    if (this.currentY > this.pageHeight - 50 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    autoTable(this.doc, {
-      head: [headers],
-      body: rows,
-      startY: this.currentY,
-      margin: { left: this.margin, right: this.margin },
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-      },
-      headStyles: {
-        fillColor: [41, 128, 185],
-        textColor: 255,
-        fontStyle: 'bold',
-      },
-      theme: 'grid',
-    });
-
-    this.currentY = (this.doc as any).lastAutoTable.finalY + 5;
-  }
-
-  private renderImage(line: string): void {
-    const match = line.match(/!\[(.*?)\]\((.*?)\)/);
-    if (!match) return;
-
-    const altText = match[1];
-    const url = match[2];
-
-    if (this.currentY > this.pageHeight - 30 && this.config.layout === 'continuous') {
-      this.addNewPage();
-    }
-
-    this.doc.setFontSize(10);
-    this.doc.setFont('helvetica', 'italic');
-    this.doc.setTextColor(100, 100, 100);
-    this.doc.text(`[Image: ${altText || url}]`, this.margin, this.currentY);
-    this.currentY += 10;
-  }
-
-  private parseInlineMarkdown(text: string): string {
-    return text
-      .replace(/\*\*(.+?)\*\*/g, '$1')
-      .replace(/__(.+?)__/g, '$1')
-      .replace(/\*(.+?)\*/g, '$1')
-      .replace(/_(.+?)_/g, '$1')
-      .replace(/`(.+?)`/g, '$1')
-      .replace(/\[(.+?)\]\(.+?\)/g, '$1');
   }
 
   private addNewPage(): void {
@@ -395,17 +254,26 @@ export class PDFGenerator {
     this.currentY = 20;
   }
 
-  private addPageNumber(): void {
-    const pageNumText = `Page ${this.currentPageNumber} of ${this.doc.getNumberOfPages()}`;
-    this.doc.setFontSize(9);
-    this.doc.setFont('helvetica', 'normal');
-    this.doc.setTextColor(150, 150, 150);
+  private addPageNumbers(): void {
+    const totalPages = this.doc.getNumberOfPages();
 
-    const textWidth = this.doc.getTextWidth(pageNumText);
-    const x = (this.pageWidth - textWidth) / 2;
-    const y = this.pageHeight - 10;
+    for (let i = 1; i <= totalPages; i++) {
+      if (this.config.includeTOC && i === 1) {
+        continue;
+      }
 
-    this.doc.text(pageNumText, x, y);
+      this.doc.setPage(i);
+      const pageNumText = `Page ${i} of ${totalPages}`;
+      this.doc.setFontSize(9);
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.setTextColor(150, 150, 150);
+
+      const textWidth = this.doc.getTextWidth(pageNumText);
+      const x = (this.pageWidth - textWidth) / 2;
+      const y = this.pageHeight - 10;
+
+      this.doc.text(pageNumText, x, y);
+    }
   }
 }
 
