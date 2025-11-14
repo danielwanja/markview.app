@@ -142,6 +142,36 @@ export class PDFGenerator {
     this.addNewPage();
   }
 
+  private async preloadImages(container: HTMLElement): Promise<void> {
+    const images = container.querySelectorAll('img');
+    const imagePromises: Promise<void>[] = [];
+
+    images.forEach((img) => {
+      const promise = new Promise<void>((resolve) => {
+        if (img.complete) {
+          resolve();
+        } else {
+          const handleLoad = () => {
+            img.removeEventListener('load', handleLoad);
+            img.removeEventListener('error', handleError);
+            resolve();
+          };
+          const handleError = () => {
+            console.warn('Image failed to load:', img.src);
+            img.removeEventListener('load', handleLoad);
+            img.removeEventListener('error', handleError);
+            resolve();
+          };
+          img.addEventListener('load', handleLoad);
+          img.addEventListener('error', handleError);
+        }
+      });
+      imagePromises.push(promise);
+    });
+
+    await Promise.all(imagePromises);
+  }
+
   private async renderPageFromHTML(htmlContent: string): Promise<void> {
     const container = document.createElement('div');
     container.style.position = 'absolute';
@@ -179,16 +209,36 @@ export class PDFGenerator {
       });
     });
 
+    // Ensure images maintain their aspect ratio and are visible
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      (img as HTMLElement).style.maxWidth = '100%';
+      (img as HTMLElement).style.height = 'auto';
+      (img as HTMLElement).style.display = 'block';
+    });
+
     document.body.appendChild(container);
 
     try {
+      // Wait for all images (including data URIs and external URLs) to load
+      await this.preloadImages(container);
+
       const canvas = await html2canvas(container, {
         scale: 2,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         logging: false,
-        imageTimeout: 0,
+        imageTimeout: 15000,
+        onclone: (clonedDoc: Document) => {
+          // Ensure all images are properly handled in the cloned document
+          const clonedImages = clonedDoc.querySelectorAll('img');
+          clonedImages.forEach((img: Element) => {
+            (img as HTMLElement).style.maxWidth = '100%';
+            (img as HTMLElement).style.height = 'auto';
+            (img as HTMLElement).style.display = 'block';
+          });
+        },
       });
 
       const imgData = canvas.toDataURL('image/png');

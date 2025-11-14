@@ -8,9 +8,10 @@ interface PDFConfigModalProps {
   onGenerate: (config: PDFConfig) => void;
   onClose: () => void;
   isGenerating: boolean;
+  progress?: number;
 }
 
-export function PDFConfigModal({ themeStyles, onGenerate, onClose, isGenerating }: PDFConfigModalProps) {
+export function PDFConfigModal({ themeStyles, onGenerate, onClose, isGenerating, progress = 0 }: PDFConfigModalProps) {
   const [config, setConfig] = useState<PDFConfig>({
     orientation: 'landscape',
     layout: 'newpage',
@@ -271,7 +272,7 @@ export function PDFConfigModal({ themeStyles, onGenerate, onClose, isGenerating 
               {isGenerating ? (
                 <>
                   <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  Generating...
+                  Generating... {progress.toFixed(2)}%
                 </>
               ) : (
                 <>

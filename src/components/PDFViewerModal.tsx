@@ -3,6 +3,10 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import { Download, ZoomIn, ZoomOut, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ThemeStyles } from '../app/constants/themes';
 
+// Import react-pdf CSS for text layer and annotation layer support
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
+
 pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 interface PDFViewerModalProps {

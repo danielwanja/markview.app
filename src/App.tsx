@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { MarkdownRenderer } from './components/MarkdownRenderer';
+import { MarkdownRenderer, parseMarkdown } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
 import { AICreatorMode } from './components/AICreatorMode';
 import { PDFConfigModal } from './components/PDFConfigModal';
@@ -49,6 +49,7 @@ function App() {
   const [showPDFViewer, setShowPDFViewer] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>('');
   const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState(0);
 
   // API key state
   const [aiApiKey, setAiApiKey] = useState<string>(() => {
@@ -135,13 +136,18 @@ function App() {
   // PDF generation handler
   const handlePDFGenerate = async (config: PDFConfig) => {
     setPdfGenerating(true);
+    setPdfProgress(0);
 
     try {
+      // Convert markdown pages to HTML pages
+      const htmlPages = pages.map(page => parseMarkdown(page));
+      
       const result = await generatePDF({
-        pages,
+        pages: htmlPages,
         config,
         theme,
         onProgress: (progress) => {
+          setPdfProgress(progress);
           console.log(`PDF generation progress: ${progress}%`);
         },
       });
@@ -154,6 +160,7 @@ function App() {
       alert(error instanceof Error ? error.message : 'Failed to generate PDF');
     } finally {
       setPdfGenerating(false);
+      setPdfProgress(0);
     }
   };
 
@@ -427,6 +434,7 @@ function App() {
           onGenerate={handlePDFGenerate}
           onClose={() => setShowPDFConfig(false)}
           isGenerating={pdfGenerating}
+          progress={pdfProgress}
         />
       )}
 

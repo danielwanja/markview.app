@@ -100,17 +100,6 @@ function parseMarkdown(md: string): string {
   return html;
 }
 
-function escapeHtml(text: string): string {
-  const map: { [key: string]: string } = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  };
-  return text.replace(/[&<>"']/g, m => map[m]);
-}
-
 function parseMarkdownTables(md: string): string {
   const lines = md.split('\n');
   let result: string[] = [];
@@ -169,3 +158,6 @@ function parseMarkdownTables(md: string): string {
 
   return result.join('\n');
 }
+
+// Export parseMarkdown for use in PDF generation
+export { parseMarkdown };
