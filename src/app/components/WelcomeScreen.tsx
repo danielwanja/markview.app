@@ -99,6 +99,7 @@ export const WelcomeScreen = ({
               <p>W : Wrap code</p>
               <p>M : Cycle margins (Off / 120ch / 90ch / 75ch / 60ch)</p>
               <p>F : Fullscreen mode</p>
+              <p>P : Generate PDF</p>
               <p>H : Open help documentation</p>
               <p>R : Refine with AI</p>
               <p>Ctrl+C : Reset application</p>
