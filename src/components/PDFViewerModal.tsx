@@ -124,6 +124,32 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
     return undefined;
   };
 
+  const handleItemClick = ({ pageNumber, pageIndex }: { pageNumber?: string | number; pageIndex?: number }) => {
+    // react-pdf may pass pageNumber (1-based) or pageIndex (0-based)
+    // This handler suppresses warnings about internal links in the PDF viewer
+    // Note: TOC links work in downloaded PDFs but not in the in-app viewer
+    // because react-pdf only renders one page at a time
+    let page: number;
+    
+    if (pageNumber !== undefined) {
+      page = typeof pageNumber === 'string' ? parseInt(pageNumber, 10) : pageNumber;
+    } else if (pageIndex !== undefined) {
+      page = pageIndex + 1; // Convert 0-based index to 1-based page number
+    } else {
+      return; // No valid page information
+    }
+    
+    if (page >= 1 && page <= numPages) {
+      setCurrentPage(page);
+      
+      // Scroll the main viewer to top when navigating
+      const viewer = document.getElementById('pdf-main-viewer');
+      if (viewer) {
+        viewer.scrollTop = 0;
+      }
+    }
+  };
+
   const themeBg = themeStyles.classes.includes('bg-black')
     ? 'bg-black/95'
     : themeStyles.classes.includes('bg-gray-50')
@@ -247,6 +273,7 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
               <Document 
                 file={pdfUrl} 
                 loading={<div className="text-center text-gray-500 text-xs py-4">Loading thumbnails...</div>}
+                onItemClick={handleItemClick}
               >
                 {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
                   <div
@@ -292,6 +319,7 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
               <Document
                 file={pdfUrl}
                 onLoadSuccess={onDocumentLoadSuccess}
+                onItemClick={handleItemClick}
                 loading=""
                 error={
                   <div className={`text-center py-20 ${themeStyles.errorBg} rounded-lg px-8`}>

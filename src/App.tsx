@@ -148,7 +148,6 @@ function App() {
         theme,
         onProgress: (progress) => {
           setPdfProgress(progress);
-          console.log(`PDF generation progress: ${progress}%`);
         },
       });
 

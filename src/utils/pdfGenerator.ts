@@ -71,6 +71,23 @@ export class PDFGenerator {
     }
   }
 
+  private cleanTextForPDF(text: string): string {
+    // Remove emoji and other Unicode characters that jsPDF can't handle
+    // Keep only basic Latin characters, numbers, and common punctuation
+    return text
+      .replace(/[\u{1F300}-\u{1F9FF}]/gu, '') // Remove emoji
+      .replace(/[\u{2600}-\u{26FF}]/gu, '')   // Remove misc symbols
+      .replace(/[\u{2700}-\u{27BF}]/gu, '')   // Remove dingbats
+      .replace(/[\u{FE00}-\u{FE0F}]/gu, '')   // Remove variation selectors
+      .replace(/[\u{1F000}-\u{1F02F}]/gu, '') // Remove mahjong tiles
+      .replace(/[\u{1F0A0}-\u{1F0FF}]/gu, '') // Remove playing cards
+      .replace(/[\u{1F100}-\u{1F64F}]/gu, '') // Remove enclosed characters
+      .replace(/[\u{1F680}-\u{1F6FF}]/gu, '') // Remove transport symbols
+      .replace(/[\u{1F900}-\u{1F9FF}]/gu, '') // Remove supplemental symbols
+      .replace(/\s+/g, ' ')                    // Normalize whitespace
+      .trim();
+  }
+
   private extractTOCEntries(pages: string[]): void {
     this.tocEntries = [];
     let pageNum = this.config.includeTOC ? 2 : 1;
@@ -81,8 +98,11 @@ export class PDFGenerator {
 
       const h1 = tempDiv.querySelector('h1');
       if (h1) {
+        const rawTitle = h1.textContent || 'Untitled';
+        const cleanTitle = this.cleanTextForPDF(rawTitle);
+        
         this.tocEntries.push({
-          title: h1.textContent || 'Untitled',
+          title: cleanTitle || 'Untitled',
           pageNumber: pageNum,
         });
       }
