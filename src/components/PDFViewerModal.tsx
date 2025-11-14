@@ -25,12 +25,17 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
   const [viewMode, setViewMode] = useState<ViewMode>('fit-width');
   const [containerWidth, setContainerWidth] = useState<number>(800);
   const [loading, setLoading] = useState<boolean>(true);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
       const container = document.getElementById('pdf-main-viewer');
       if (container) {
-        setContainerWidth(container.clientWidth - 40);
+        // On mobile, use more of the available width
+        const isMobileView = window.innerWidth < 768;
+        const padding = isMobileView ? 16 : 40;
+        setContainerWidth(container.clientWidth - padding);
       }
     };
 
@@ -61,6 +66,38 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
     setLoading(false);
+  };
+
+  // Minimum swipe distance (in px) to trigger navigation
+  const minSwipeDistance = 50;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe && currentPage < numPages) {
+      // Swipe left = next page
+      setCurrentPage(currentPage + 1);
+    } else if (isRightSwipe && currentPage > 1) {
+      // Swipe right = previous page
+      setCurrentPage(currentPage - 1);
+    }
+
+    // Reset touch states
+    setTouchStart(null);
+    setTouchEnd(null);
   };
 
   const handleZoomIn = () => {
@@ -134,18 +171,19 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
   return (
     <div className={`fixed inset-0 z-50 ${themeBg} backdrop-blur-sm transition-colors duration-250`}>
       <div className="h-screen flex flex-col">
-        <div className={`flex items-center justify-between px-6 py-4 border-b ${themeCardBorder} ${themeSidebarBg} backdrop-blur-sm`}>
+        <div className={`flex items-center justify-between px-3 md:px-6 py-3 md:py-4 border-b ${themeCardBorder} ${themeSidebarBg} backdrop-blur-sm`}>
           <div>
-            <h1 className={`text-xl font-mono font-bold ${themeStyles.title}`}>PDF Viewer</h1>
-            <p className={`text-sm font-mono ${themeStyles.textSecondary}`}>
+            <h1 className={`text-lg md:text-xl font-mono font-bold ${themeStyles.title}`}>PDF Viewer</h1>
+            <p className={`text-xs md:text-sm font-mono ${themeStyles.textSecondary}`}>
               Page {currentPage} of {numPages}
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
+            {/* View mode buttons - hidden on mobile */}
             <button
               onClick={() => setViewMode('fit-width')}
-              className={`px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
+              className={`hidden md:block px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
                 viewMode === 'fit-width' ? themeButtonPrimary : themeButtonSecondary
               }`}
             >
@@ -154,22 +192,23 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
 
             <button
               onClick={() => setViewMode('fit-page')}
-              className={`px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
+              className={`hidden md:block px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
                 viewMode === 'fit-page' ? themeButtonPrimary : themeButtonSecondary
               }`}
             >
               Fit Page
             </button>
 
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${themeCardBorder}`}>
+            {/* Zoom controls - simplified on mobile */}
+            <div className={`flex items-center gap-1 md:gap-2 px-2 md:px-3 py-1 md:py-2 rounded-lg border ${themeCardBorder}`}>
               <button
                 onClick={handleZoomOut}
                 className={`p-1 rounded hover:opacity-80 transition-opacity ${themeStyles.accent}`}
                 aria-label="Zoom out"
               >
-                <ZoomOut className="w-4 h-4" />
+                <ZoomOut className="w-3 h-3 md:w-4 md:h-4" />
               </button>
-              <span className={`font-mono text-sm ${themeStyles.title} min-w-[3rem] text-center`}>
+              <span className={`font-mono text-xs md:text-sm ${themeStyles.title} min-w-[2.5rem] md:min-w-[3rem] text-center`}>
                 {Math.round(scale * 100)}%
               </span>
               <button
@@ -177,30 +216,33 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
                 className={`p-1 rounded hover:opacity-80 transition-opacity ${themeStyles.accent}`}
                 aria-label="Zoom in"
               >
-                <ZoomIn className="w-4 h-4" />
+                <ZoomIn className="w-3 h-3 md:w-4 md:h-4" />
               </button>
             </div>
 
+            {/* Download button - icon only on mobile */}
             <button
               onClick={onDownload}
-              className={`px-4 py-2 rounded-lg font-mono font-bold transition-all flex items-center gap-2 ${themeButtonPrimary}`}
+              className={`px-2 md:px-4 py-2 rounded-lg font-mono font-bold transition-all flex items-center gap-2 ${themeButtonPrimary}`}
             >
               <Download className="w-4 h-4" />
-              Download
+              <span className="hidden md:inline">Download</span>
             </button>
 
+            {/* Close button */}
             <button
               onClick={onClose}
               className={`p-2 rounded-lg border transition-all ${themeButtonSecondary}`}
               aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 md:w-5 md:h-5" />
             </button>
           </div>
         </div>
 
         <div className="flex-1 flex overflow-hidden">
-          <div className={`w-64 border-r ${themeCardBorder} ${themeSidebarBg} overflow-y-auto`}>
+          {/* Thumbnail sidebar - hidden on mobile */}
+          <div className={`hidden md:block w-64 border-r ${themeCardBorder} ${themeSidebarBg} overflow-y-auto`}>
             <div className="p-4 space-y-3">
               <Document 
                 file={pdfUrl} 
@@ -232,12 +274,18 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
             </div>
           </div>
 
-          <div className={`flex-1 ${themeViewerBg} overflow-auto`} id="pdf-main-viewer">
-            <div className="min-h-full flex flex-col items-center py-8">
+          <div 
+            className={`flex-1 ${themeViewerBg} overflow-auto`} 
+            id="pdf-main-viewer"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div className="min-h-full flex flex-col items-center py-4 md:py-8 px-2 md:px-0">
               {loading && (
                 <div className={`text-center py-20 ${themeStyles.textSecondary}`}>
                   <div className="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p className="font-mono">Loading PDF...</p>
+                  <p className="font-mono text-sm md:text-base">Loading PDF...</p>
                 </div>
               )}
 
@@ -247,11 +295,11 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
                 loading=""
                 error={
                   <div className={`text-center py-20 ${themeStyles.errorBg} rounded-lg px-8`}>
-                    <p className="font-mono">Failed to load PDF</p>
+                    <p className="font-mono text-sm md:text-base">Failed to load PDF</p>
                   </div>
                 }
               >
-                <div className="bg-white shadow-2xl">
+                <div className="bg-white shadow-2xl max-w-full">
                   <Page
                     pageNumber={currentPage}
                     width={getPageWidth()}
@@ -262,27 +310,27 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
                 </div>
               </Document>
 
-              <div className={`flex items-center gap-4 mt-6 px-4 py-3 rounded-lg border ${themeCardBorder} ${themeSidebarBg}`}>
+              <div className={`flex items-center gap-3 md:gap-4 mt-4 md:mt-6 px-3 md:px-4 py-2 md:py-3 rounded-lg border ${themeCardBorder} ${themeSidebarBg}`}>
                 <button
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className={`p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
+                  className={`p-1.5 md:p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
                   aria-label="Previous page"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
 
-                <span className={`font-mono text-sm ${themeStyles.title}`}>
+                <span className={`font-mono text-xs md:text-sm ${themeStyles.title}`}>
                   Page {currentPage} / {numPages}
                 </span>
 
                 <button
                   onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
                   disabled={currentPage === numPages}
-                  className={`p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
+                  className={`p-1.5 md:p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
                   aria-label="Next page"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
               </div>
             </div>
