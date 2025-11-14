@@ -202,29 +202,33 @@ export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDF
         <div className="flex-1 flex overflow-hidden">
           <div className={`w-64 border-r ${themeCardBorder} ${themeSidebarBg} overflow-y-auto`}>
             <div className="p-4 space-y-3">
-              {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
-                <div
-                  key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`cursor-pointer rounded-lg border-2 overflow-hidden transition-all ${
-                    pageNum === currentPage ? themeThumbnailActive : themeThumbnailBorder
-                  } hover:opacity-80`}
-                >
-                  <div className="bg-white">
-                    <Document file={pdfUrl} loading={<div className="h-32 flex items-center justify-center text-gray-500 text-xs">Loading...</div>}>
+              <Document 
+                file={pdfUrl} 
+                loading={<div className="text-center text-gray-500 text-xs py-4">Loading thumbnails...</div>}
+              >
+                {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
+                  <div
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`cursor-pointer rounded-lg border-2 overflow-hidden transition-all ${
+                      pageNum === currentPage ? themeThumbnailActive : themeThumbnailBorder
+                    } hover:opacity-80 mb-3`}
+                  >
+                    <div className="bg-white">
                       <Page
                         pageNumber={pageNum}
                         width={220}
+                        scale={0.8}
                         renderTextLayer={false}
                         renderAnnotationLayer={false}
                       />
-                    </Document>
+                    </div>
+                    <div className={`px-2 py-1 text-center text-xs font-mono ${themeStyles.textSecondary}`}>
+                      Page {pageNum}
+                    </div>
                   </div>
-                  <div className={`px-2 py-1 text-center text-xs font-mono ${themeStyles.textSecondary}`}>
-                    Page {pageNum}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </Document>
             </div>
           </div>
 
