@@ -1,0 +1,286 @@
+import { useState, useEffect } from 'react';
+import { Document, Page, pdfjs } from 'react-pdf';
+import { Download, ZoomIn, ZoomOut, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ThemeStyles } from '../app/constants/themes';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+interface PDFViewerModalProps {
+  pdfUrl: string;
+  themeStyles: ThemeStyles;
+  onClose: () => void;
+  onDownload: () => void;
+}
+
+type ViewMode = 'fit-width' | 'fit-page';
+
+export function PDFViewerModal({ pdfUrl, themeStyles, onClose, onDownload }: PDFViewerModalProps) {
+  const [numPages, setNumPages] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [scale, setScale] = useState<number>(1.0);
+  const [viewMode, setViewMode] = useState<ViewMode>('fit-width');
+  const [containerWidth, setContainerWidth] = useState<number>(800);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const container = document.getElementById('pdf-main-viewer');
+      if (container) {
+        setContainerWidth(container.clientWidth - 40);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowLeft' && currentPage > 1) {
+        setCurrentPage(currentPage - 1);
+      } else if (e.key === 'ArrowRight' && currentPage < numPages) {
+        setCurrentPage(currentPage + 1);
+      } else if (e.key === '+' || e.key === '=') {
+        handleZoomIn();
+      } else if (e.key === '-') {
+        handleZoomOut();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentPage, numPages, scale]);
+
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    setLoading(false);
+  };
+
+  const handleZoomIn = () => {
+    setScale((prev) => Math.min(prev + 0.2, 3.0));
+    setViewMode('fit-width');
+  };
+
+  const handleZoomOut = () => {
+    setScale((prev) => Math.max(prev - 0.2, 0.5));
+    setViewMode('fit-width');
+  };
+
+  const getPageWidth = () => {
+    if (viewMode === 'fit-width') {
+      return containerWidth * scale;
+    }
+    return undefined;
+  };
+
+  const getPageHeight = () => {
+    if (viewMode === 'fit-page') {
+      return (window.innerHeight - 180) * scale;
+    }
+    return undefined;
+  };
+
+  const themeBg = themeStyles.classes.includes('bg-black')
+    ? 'bg-black/95'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'bg-gray-50/95'
+    : 'bg-slate-900/95';
+
+  const themeViewerBg = themeStyles.classes.includes('bg-black')
+    ? 'bg-gray-900'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'bg-gray-200'
+    : 'bg-slate-800';
+
+  const themeSidebarBg = themeStyles.classes.includes('bg-black')
+    ? 'bg-black'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'bg-white'
+    : 'bg-slate-900';
+
+  const themeCardBorder = themeStyles.border;
+
+  const themeThumbnailBorder = themeStyles.classes.includes('bg-black')
+    ? 'border-green-700'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'border-gray-300'
+    : 'border-cyan-700';
+
+  const themeThumbnailActive = themeStyles.classes.includes('bg-black')
+    ? 'ring-2 ring-green-500 border-green-500'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'ring-2 ring-blue-600 border-blue-600'
+    : 'ring-2 ring-cyan-500 border-cyan-500';
+
+  const themeButtonPrimary = themeStyles.classes.includes('bg-black')
+    ? 'bg-green-600 hover:bg-green-700 text-black'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'bg-blue-600 hover:bg-blue-700 text-white'
+    : 'bg-cyan-600 hover:bg-cyan-700 text-black';
+
+  const themeButtonSecondary = themeStyles.classes.includes('bg-black')
+    ? 'border-green-700 text-green-400 hover:bg-green-500/10'
+    : themeStyles.classes.includes('bg-gray-50')
+    ? 'border-gray-300 text-gray-700 hover:bg-gray-100'
+    : 'border-cyan-700 text-cyan-400 hover:bg-cyan-500/10';
+
+  return (
+    <div className={`fixed inset-0 z-50 ${themeBg} backdrop-blur-sm transition-colors duration-250`}>
+      <div className="h-screen flex flex-col">
+        <div className={`flex items-center justify-between px-6 py-4 border-b ${themeCardBorder} ${themeSidebarBg} backdrop-blur-sm`}>
+          <div>
+            <h1 className={`text-xl font-mono font-bold ${themeStyles.title}`}>PDF Viewer</h1>
+            <p className={`text-sm font-mono ${themeStyles.textSecondary}`}>
+              Page {currentPage} of {numPages}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setViewMode('fit-width')}
+              className={`px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
+                viewMode === 'fit-width' ? themeButtonPrimary : themeButtonSecondary
+              }`}
+            >
+              Fit Width
+            </button>
+
+            <button
+              onClick={() => setViewMode('fit-page')}
+              className={`px-3 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
+                viewMode === 'fit-page' ? themeButtonPrimary : themeButtonSecondary
+              }`}
+            >
+              Fit Page
+            </button>
+
+            <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${themeCardBorder}`}>
+              <button
+                onClick={handleZoomOut}
+                className={`p-1 rounded hover:opacity-80 transition-opacity ${themeStyles.accent}`}
+                aria-label="Zoom out"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className={`font-mono text-sm ${themeStyles.title} min-w-[3rem] text-center`}>
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                onClick={handleZoomIn}
+                className={`p-1 rounded hover:opacity-80 transition-opacity ${themeStyles.accent}`}
+                aria-label="Zoom in"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+            </div>
+
+            <button
+              onClick={onDownload}
+              className={`px-4 py-2 rounded-lg font-mono font-bold transition-all flex items-center gap-2 ${themeButtonPrimary}`}
+            >
+              <Download className="w-4 h-4" />
+              Download
+            </button>
+
+            <button
+              onClick={onClose}
+              className={`p-2 rounded-lg border transition-all ${themeButtonSecondary}`}
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 flex overflow-hidden">
+          <div className={`w-64 border-r ${themeCardBorder} ${themeSidebarBg} overflow-y-auto`}>
+            <div className="p-4 space-y-3">
+              {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
+                <div
+                  key={pageNum}
+                  onClick={() => setCurrentPage(pageNum)}
+                  className={`cursor-pointer rounded-lg border-2 overflow-hidden transition-all ${
+                    pageNum === currentPage ? themeThumbnailActive : themeThumbnailBorder
+                  } hover:opacity-80`}
+                >
+                  <div className="bg-white">
+                    <Document file={pdfUrl} loading={<div className="h-32 flex items-center justify-center text-gray-500 text-xs">Loading...</div>}>
+                      <Page
+                        pageNumber={pageNum}
+                        width={220}
+                        renderTextLayer={false}
+                        renderAnnotationLayer={false}
+                      />
+                    </Document>
+                  </div>
+                  <div className={`px-2 py-1 text-center text-xs font-mono ${themeStyles.textSecondary}`}>
+                    Page {pageNum}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={`flex-1 ${themeViewerBg} overflow-auto`} id="pdf-main-viewer">
+            <div className="min-h-full flex flex-col items-center py-8">
+              {loading && (
+                <div className={`text-center py-20 ${themeStyles.textSecondary}`}>
+                  <div className="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p className="font-mono">Loading PDF...</p>
+                </div>
+              )}
+
+              <Document
+                file={pdfUrl}
+                onLoadSuccess={onDocumentLoadSuccess}
+                loading=""
+                error={
+                  <div className={`text-center py-20 ${themeStyles.errorBg} rounded-lg px-8`}>
+                    <p className="font-mono">Failed to load PDF</p>
+                  </div>
+                }
+              >
+                <div className="bg-white shadow-2xl">
+                  <Page
+                    pageNumber={currentPage}
+                    width={getPageWidth()}
+                    height={getPageHeight()}
+                    renderTextLayer={true}
+                    renderAnnotationLayer={true}
+                  />
+                </div>
+              </Document>
+
+              <div className={`flex items-center gap-4 mt-6 px-4 py-3 rounded-lg border ${themeCardBorder} ${themeSidebarBg}`}>
+                <button
+                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                  disabled={currentPage === 1}
+                  className={`p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+
+                <span className={`font-mono text-sm ${themeStyles.title}`}>
+                  Page {currentPage} / {numPages}
+                </span>
+
+                <button
+                  onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
+                  disabled={currentPage === numPages}
+                  className={`p-2 rounded transition-all ${themeStyles.accent} disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-80`}
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

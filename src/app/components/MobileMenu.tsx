@@ -1,4 +1,4 @@
-import { X, Maximize, HelpCircle, RotateCcw } from 'lucide-react';
+import { X, Maximize, HelpCircle, RotateCcw, FileDown } from 'lucide-react';
 import { ThemeStyles } from '../constants/themes';
 import { MARGIN_PRESETS } from '../constants/margins';
 
@@ -12,6 +12,7 @@ interface MobileMenuProps {
   onMarginCycle: () => void;
   onFullscreen: () => void;
   onHelp: () => void;
+  onPDFExport: () => void;
   onReset: () => void;
 }
 
@@ -25,6 +26,7 @@ export const MobileMenu = ({
   onMarginCycle,
   onFullscreen,
   onHelp,
+  onPDFExport,
   onReset,
 }: MobileMenuProps) => {
   return (
@@ -96,6 +98,17 @@ export const MobileMenu = ({
           >
             <span className={`font-mono ${themeStyles.title}`}>Help</span>
             <HelpCircle className={`w-5 h-5 ${themeStyles.accent}`} />
+          </button>
+
+          <button
+            onClick={() => {
+              onClose();
+              onPDFExport();
+            }}
+            className={`w-full flex items-center justify-between p-4 rounded-lg border ${themeStyles.border} hover:opacity-80 transition-opacity`}
+          >
+            <span className={`font-mono ${themeStyles.title}`}>Export PDF</span>
+            <FileDown className={`w-5 h-5 ${themeStyles.accent}`} />
           </button>
 
           <button

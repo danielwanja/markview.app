@@ -2,8 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { MarkdownRenderer } from './components/MarkdownRenderer';
 import { GridView } from './components/GridView';
 import { AICreatorMode } from './components/AICreatorMode';
+import { PDFConfigModal } from './components/PDFConfigModal';
+import { PDFViewerModal } from './components/PDFViewerModal';
 import { handleZipFile, handleFolderDrop, handleSingleFile, resolveImageReferences } from './utils/fileHandler';
 import { splitIntoPages } from './utils/pageSplitter';
+import { generatePDF } from './utils/pdfGenerator';
+import { PDFConfig } from './types/pdf';
 
 // App-specific components
 import { WelcomeScreen } from './app/components/WelcomeScreen';
@@ -39,6 +43,12 @@ function App() {
   const [toolbarVisible, setToolbarVisible] = useState(true);
   const [showAIMode, setShowAIMode] = useState(false);
   const [headerHovered, setHeaderHovered] = useState(false);
+
+  // PDF state
+  const [showPDFConfig, setShowPDFConfig] = useState(false);
+  const [showPDFViewer, setShowPDFViewer] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string>('');
+  const [pdfGenerating, setPdfGenerating] = useState(false);
 
   // API key state
   const [aiApiKey, setAiApiKey] = useState<string>(() => {
@@ -122,16 +132,74 @@ function App() {
     setShowGrid(true);
   };
 
+  // PDF generation handler
+  const handlePDFGenerate = async (config: PDFConfig) => {
+    setPdfGenerating(true);
+
+    try {
+      const result = await generatePDF({
+        pages,
+        config,
+        theme,
+        onProgress: (progress) => {
+          console.log(`PDF generation progress: ${progress}%`);
+        },
+      });
+
+      setPdfUrl(result.url);
+      setShowPDFConfig(false);
+      setShowPDFViewer(true);
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to generate PDF');
+    } finally {
+      setPdfGenerating(false);
+    }
+  };
+
+  // PDF download handler
+  const handlePDFDownload = () => {
+    if (!pdfUrl) return;
+
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = `${firstPageTitle || 'presentation'}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // PDF viewer close handler
+  const handlePDFClose = () => {
+    setShowPDFViewer(false);
+    if (pdfUrl) {
+      URL.revokeObjectURL(pdfUrl);
+      setPdfUrl('');
+    }
+  };
+
+  // Cleanup PDF URL on unmount
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) {
+        URL.revokeObjectURL(pdfUrl);
+      }
+    };
+  }, [pdfUrl]);
+
   // Keyboard shortcuts
   useKeyboardShortcuts({
     currentPage,
     pagesLength: pages.length,
     showGrid,
     showAIMode,
+    showPDFConfig,
+    showPDFViewer,
     contentRef,
     onPageChange: setCurrentPage,
     onGridOpen: handleGridOpen,
     onAIModeOpen: () => setShowAIMode(true),
+    onPDFConfigOpen: () => setShowPDFConfig(true),
     onThemeToggle: cycleTheme,
     onCodeWrapToggle: () => setCodeWrap(prev => !prev),
     onMarginCycle: cycleMargin,
@@ -307,6 +375,7 @@ function App() {
                 }
               }}
               onHelp={() => setShowMobileHelp(true)}
+              onPDFExport={() => setShowPDFConfig(true)}
               onReset={handleReset}
             />
           )}
@@ -349,6 +418,24 @@ function App() {
           initialContent={content || undefined}
           initialApiKey={aiApiKey}
           onApiKeyChange={setAiApiKey}
+        />
+      )}
+
+      {showPDFConfig && (
+        <PDFConfigModal
+          themeStyles={themeStyles}
+          onGenerate={handlePDFGenerate}
+          onClose={() => setShowPDFConfig(false)}
+          isGenerating={pdfGenerating}
+        />
+      )}
+
+      {showPDFViewer && pdfUrl && (
+        <PDFViewerModal
+          pdfUrl={pdfUrl}
+          themeStyles={themeStyles}
+          onClose={handlePDFClose}
+          onDownload={handlePDFDownload}
         />
       )}
     </div>

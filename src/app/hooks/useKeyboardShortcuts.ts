@@ -5,10 +5,13 @@ interface UseKeyboardShortcutsProps {
   pagesLength: number;
   showGrid: boolean;
   showAIMode: boolean;
+  showPDFConfig: boolean;
+  showPDFViewer: boolean;
   contentRef: RefObject<HTMLDivElement>;
   onPageChange: (page: number) => void;
   onGridOpen: () => void;
   onAIModeOpen: () => void;
+  onPDFConfigOpen: () => void;
   onThemeToggle: () => void;
   onCodeWrapToggle: () => void;
   onMarginCycle: () => void;
@@ -20,10 +23,13 @@ export const useKeyboardShortcuts = ({
   pagesLength,
   showGrid,
   showAIMode,
+  showPDFConfig,
+  showPDFViewer,
   contentRef,
   onPageChange,
   onGridOpen,
   onAIModeOpen,
+  onPDFConfigOpen,
   onThemeToggle,
   onCodeWrapToggle,
   onMarginCycle,
@@ -31,8 +37,7 @@ export const useKeyboardShortcuts = ({
 }: UseKeyboardShortcutsProps) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts when AI Mode is open or when user is typing in input fields
-      if (showAIMode || showGrid || pagesLength === 0) {
+      if (showAIMode || showGrid || showPDFConfig || showPDFViewer || pagesLength === 0) {
         return;
       }
 
@@ -49,6 +54,9 @@ export const useKeyboardShortcuts = ({
       if (e.key === 'r') {
         e.preventDefault();
         onAIModeOpen();
+      } else if (e.key === 'p') {
+        e.preventDefault();
+        onPDFConfigOpen();
       } else if (e.key === 'f') {
         e.preventDefault();
         if (!document.fullscreenElement) {
@@ -132,6 +140,6 @@ export const useKeyboardShortcuts = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, pagesLength, showGrid, showAIMode, contentRef, onPageChange, onGridOpen, onAIModeOpen, onThemeToggle, onCodeWrapToggle, onMarginCycle, onReset]);
+  }, [currentPage, pagesLength, showGrid, showAIMode, showPDFConfig, showPDFViewer, contentRef, onPageChange, onGridOpen, onAIModeOpen, onPDFConfigOpen, onThemeToggle, onCodeWrapToggle, onMarginCycle, onReset]);
 };
 
