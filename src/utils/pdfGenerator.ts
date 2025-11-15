@@ -210,12 +210,26 @@ export class PDFGenerator {
     container.style.lineHeight = '1.6';
     container.innerHTML = htmlContent;
 
-    const codeBlocks = container.querySelectorAll('pre, code');
-    codeBlocks.forEach((block) => {
-      (block as HTMLElement).style.backgroundColor = '#f5f5f5';
-      (block as HTMLElement).style.color = '#333';
-      (block as HTMLElement).style.padding = '8px';
+    // Style pre blocks (code block containers)
+    const preBlocks = container.querySelectorAll('pre');
+    preBlocks.forEach((block) => {
+      (block as HTMLElement).style.backgroundColor = '#f8f8f8';
+      (block as HTMLElement).style.padding = '12px';
       (block as HTMLElement).style.borderRadius = '4px';
+      (block as HTMLElement).style.border = '1px solid #e0e0e0';
+      (block as HTMLElement).style.overflow = 'visible';
+      // Don't set color here - preserve syntax highlighting from HTML
+    });
+
+    // Style inline code elements
+    const inlineCode = container.querySelectorAll('code:not(pre code)');
+    inlineCode.forEach((code) => {
+      (code as HTMLElement).style.backgroundColor = '#f0f0f0';
+      (code as HTMLElement).style.padding = '2px 6px';
+      (code as HTMLElement).style.borderRadius = '3px';
+      (code as HTMLElement).style.fontFamily = 'monospace';
+      (code as HTMLElement).style.fontSize = '0.9em';
+      // Don't override color for inline code either
     });
 
     const tables = container.querySelectorAll('table');
