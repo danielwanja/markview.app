@@ -49,7 +49,7 @@ export const Header = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onAIModeOpen}
-              className={`p-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white transition-all duration-300 ${
+              className={`p-2.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/30 text-white transition-all duration-300 ${
                 currentPage > 0 && !headerHovered ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
               aria-label="Refine with AI"
@@ -73,11 +73,11 @@ export const Header = ({
           <div className="flex items-center gap-4">
             <button
               onClick={onAIModeOpen}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-mono text-sm font-bold transition-all duration-300 shadow-lg hover:shadow-purple-500/50 ${
+              className={`flex items-center gap-3 px-6 py-2.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/30 text-white font-mono text-sm font-normal transition-all duration-300 shadow-xl ${
                 currentPage > 0 && !headerHovered ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-5 h-5" />
               Refine with AI
             </button>
             <div className={`text-sm font-mono ${themeStyles.accent}`}>
