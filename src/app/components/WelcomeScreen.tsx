@@ -55,9 +55,9 @@ export const WelcomeScreen = ({
     <div className="relative min-h-screen flex flex-col">
       <button
         onClick={onAIModeOpen}
-        className="absolute top-6 right-6 flex items-center gap-3 px-8 py-3.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/30 text-white font-mono text-base font-normal transition-all shadow-xl z-10"
+        className="absolute top-6 right-6 flex items-center gap-3 px-8 py-3.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 hover:border-white/30 text-white font-mono text-sm font-normal transition-all shadow-xl z-10"
       >
-        <Sparkles className="w-5 h-5" />
+        <Sparkles className="w-5 h-5 text-purple-400" />
         Create with AI
       </button>
 
