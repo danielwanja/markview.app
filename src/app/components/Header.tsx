@@ -54,7 +54,7 @@ export const Header = ({
               }`}
               aria-label="Refine with AI"
             >
-              <Sparkles className="w-4 h-4 text-purple-400" />
+              <Sparkles className={`w-4 h-4 ${themeStyles.name === 'LIGHT' ? 'text-purple-600' : 'text-purple-400'}`} />
             </button>
             <div className={`text-xs font-mono ${themeStyles.accent}`}>
               {currentPage + 1}/{pagesLength}
@@ -77,7 +77,7 @@ export const Header = ({
                 currentPage > 0 && !headerHovered ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
-              <Sparkles className="w-5 h-5 text-purple-400" />
+              <Sparkles className={`w-5 h-5 ${themeStyles.name === 'LIGHT' ? 'text-purple-600' : 'text-purple-400'}`} />
               Refine with AI
             </button>
             <div className={`text-sm font-mono ${themeStyles.accent}`}>
