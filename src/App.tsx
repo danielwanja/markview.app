@@ -60,7 +60,7 @@ function App() {
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Custom hooks
-  const { theme, themeStyles, isDark, cycleTheme } = useTheme('dark');
+  const { theme, themeStyles, isDark, cycleTheme } = useTheme('blue');
   const { marginIndex, currentMargin, showNotification, cycleMargin } = useMargins();
   const isMobile = useMobileDetection();
   const {

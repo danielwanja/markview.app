@@ -37,6 +37,12 @@ export const useKeyboardShortcuts = ({
 }: UseKeyboardShortcutsProps) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Theme toggle works everywhere
+      if (e.key === 't') {
+        onThemeToggle();
+        return;
+      }
+
       if (showAIMode || showGrid || showPDFConfig || showPDFViewer || pagesLength === 0) {
         return;
       }
@@ -96,8 +102,6 @@ export const useKeyboardShortcuts = ({
       } else if (e.key === 'Escape') {
         e.preventDefault();
         onGridOpen();
-      } else if (e.key === 't') {
-        onThemeToggle();
       } else if (e.key === 'w') {
         onCodeWrapToggle();
       } else if (e.key === 'ArrowLeft' && currentPage > 0) {

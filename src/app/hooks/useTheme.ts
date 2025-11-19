@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Theme, getThemeStyles } from '../constants/themes';
 
-export const useTheme = (initialTheme: Theme = 'dark') => {
+export const useTheme = (initialTheme: Theme = 'blue') => {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const themeStyles = getThemeStyles(theme);
   const isDark = theme === 'dark' || theme === 'blue';
