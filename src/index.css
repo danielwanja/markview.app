@@ -20,10 +20,432 @@
   }
 
   .prose pre code {
-    @apply text-sm leading-relaxed;
+    @apply text-sm block;
+    line-height: 1.4;
   }
 
   .prose code {
     @apply font-mono;
   }
+
+  .code-line {
+    display: block;
+    line-height: 1.4;
+  }
+
+  /* Code wrapping styles - only applied when code-wrap-enabled class is present */
+  .code-wrap-enabled .prose pre code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .code-wrap-enabled .code-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Default: Code blocks don't wrap (horizontal scroll) */
+  .prose pre code {
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ========================================
+     CUSTOM SCROLLBAR STYLING
+     Theme-aware scrollbar for better UX
+     ======================================== */
+
+  /* Dark theme scrollbar (green accent) */
+  .dark-scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  .dark-scrollbar::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+  }
+
+  .dark-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(34, 197, 94, 0.5);
+    border-radius: 6px;
+    border: 2px solid rgba(0, 0, 0, 0.3);
+  }
+
+  .dark-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 197, 94, 0.7);
+  }
+
+  /* Light theme scrollbar (blue accent) */
+  .light-scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  .light-scrollbar::-webkit-scrollbar-track {
+    background: rgba(229, 231, 235, 0.8);
+    border-radius: 6px;
+  }
+
+  .light-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.5);
+    border-radius: 6px;
+    border: 2px solid rgba(229, 231, 235, 0.8);
+  }
+
+  .light-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.7);
+  }
+
+  /* Blue theme scrollbar (cyan accent) */
+  .blue-scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  .blue-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 6px;
+  }
+
+  .blue-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(6, 182, 212, 0.5);
+    border-radius: 6px;
+    border: 2px solid rgba(15, 23, 42, 0.5);
+  }
+
+  .blue-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(6, 182, 212, 0.7);
+  }
+
+  /* Firefox scrollbar styling */
+  .dark-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(34, 197, 94, 0.5) rgba(0, 0, 0, 0.3);
+  }
+
+  .light-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(59, 130, 246, 0.5) rgba(229, 231, 235, 0.8);
+  }
+
+  .blue-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(6, 182, 212, 0.5) rgba(15, 23, 42, 0.5);
+  }
+}
+
+/* Syntax Highlighting Colors - Dark Theme */
+.prose .code-block {
+  @apply relative;
+}
+
+/* Line numbers styling */
+.line-number {
+  @apply inline-block mr-4 select-none opacity-40 text-right;
+  min-width: 2.5em;
+}
+
+/* VS Code Dark+ Theme Syntax Colors */
+.hljs-keyword,
+.hljs-operator,
+.hljs-built_in {
+  color: #569cd6;
+}
+
+.hljs-string,
+.hljs-regexp {
+  color: #ce9178;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.hljs-number,
+.hljs-literal {
+  color: #b5cea8;
+}
+
+.hljs-function .hljs-title,
+.hljs-title.function_ {
+  color: #dcdcaa;
+}
+
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+  color: #4ec9b0;
+}
+
+.hljs-type,
+.hljs-class {
+  color: #4ec9b0;
+}
+
+.hljs-variable,
+.hljs-property {
+  color: #9cdcfe;
+}
+
+.hljs-attr,
+.hljs-attribute {
+  color: #9cdcfe;
+}
+
+.hljs-params {
+  color: #9cdcfe;
+}
+
+.hljs-meta,
+.hljs-doctag {
+  color: #569cd6;
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-selector-tag {
+  color: #569cd6;
+}
+
+.hljs-deletion {
+  color: #f44747;
+}
+
+.hljs-addition {
+  color: #b5cea8;
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #569cd6;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-section,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-template-variable,
+.hljs-template-tag {
+  color: #9cdcfe;
+}
+
+/* Light Theme Syntax Colors */
+body:has(.bg-gray-50) .hljs-keyword,
+body:has(.bg-gray-50) .hljs-selector-tag,
+body:has(.bg-gray-50) .hljs-literal,
+body:has(.bg-gray-50) .hljs-section,
+body:has(.bg-gray-50) .hljs-link {
+  color: #0066cc;
+  font-weight: 600;
+}
+
+body:has(.bg-gray-50) .hljs-function .hljs-keyword {
+  color: #7c3aed;
+}
+
+body:has(.bg-gray-50) .hljs-string,
+body:has(.bg-gray-50) .hljs-title,
+body:has(.bg-gray-50) .hljs-name,
+body:has(.bg-gray-50) .hljs-type,
+body:has(.bg-gray-50) .hljs-attribute,
+body:has(.bg-gray-50) .hljs-symbol,
+body:has(.bg-gray-50) .hljs-bullet,
+body:has(.bg-gray-50) .hljs-built_in,
+body:has(.bg-gray-50) .hljs-addition,
+body:has(.bg-gray-50) .hljs-variable,
+body:has(.bg-gray-50) .hljs-template-tag,
+body:has(.bg-gray-50) .hljs-template-variable {
+  color: #22863a;
+}
+
+body:has(.bg-gray-50) .hljs-comment,
+body:has(.bg-gray-50) .hljs-quote,
+body:has(.bg-gray-50) .hljs-deletion,
+body:has(.bg-gray-50) .hljs-meta {
+  color: #6a737d;
+  font-style: italic;
+}
+
+body:has(.bg-gray-50) .hljs-number,
+body:has(.bg-gray-50) .hljs-regexp,
+body:has(.bg-gray-50) .hljs-selector-id,
+body:has(.bg-gray-50) .hljs-selector-class,
+body:has(.bg-gray-50) .hljs-selector-attr,
+body:has(.bg-gray-50) .hljs-selector-pseudo {
+  color: #005cc5;
+}
+
+body:has(.bg-gray-50) .hljs-doctag,
+body:has(.bg-gray-50) .hljs-params {
+  color: #6f42c1;
+}
+
+body:has(.bg-gray-50) .hljs-attr {
+  color: #22863a;
+}
+
+body:has(.bg-gray-50) .hljs-tag {
+  color: #0066cc;
+}
+
+body:has(.bg-gray-50) .hljs-subst {
+  color: #24292e;
+}
+
+body:has(.bg-gray-50) .hljs-formula {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Blue/Cyan Theme Syntax Colors */
+body:has(.bg-slate-900) .hljs-keyword,
+body:has(.bg-slate-900) .hljs-operator,
+body:has(.bg-slate-900) .hljs-built_in {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-string,
+body:has(.bg-slate-900) .hljs-regexp {
+  color: #fbbf24;
+}
+
+body:has(.bg-slate-900) .hljs-comment,
+body:has(.bg-slate-900) .hljs-quote {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+body:has(.bg-slate-900) .hljs-number,
+body:has(.bg-slate-900) .hljs-literal {
+  color: #a78bfa;
+}
+
+body:has(.bg-slate-900) .hljs-function .hljs-title,
+body:has(.bg-slate-900) .hljs-title.function_ {
+  color: #34d399;
+}
+
+body:has(.bg-slate-900) .hljs-class .hljs-title,
+body:has(.bg-slate-900) .hljs-title.class_ {
+  color: #22d3ee;
+}
+
+body:has(.bg-slate-900) .hljs-type,
+body:has(.bg-slate-900) .hljs-class {
+  color: #22d3ee;
+}
+
+body:has(.bg-slate-900) .hljs-variable,
+body:has(.bg-slate-900) .hljs-property {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-attr,
+body:has(.bg-slate-900) .hljs-attribute {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-params {
+  color: #67e8f9;
+}
+
+body:has(.bg-slate-900) .hljs-meta,
+body:has(.bg-slate-900) .hljs-doctag {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-tag,
+body:has(.bg-slate-900) .hljs-name,
+body:has(.bg-slate-900) .hljs-selector-tag {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-deletion {
+  color: #f87171;
+}
+
+body:has(.bg-slate-900) .hljs-addition {
+  color: #34d399;
+}
+
+body:has(.bg-slate-900) .hljs-symbol,
+body:has(.bg-slate-900) .hljs-bullet,
+body:has(.bg-slate-900) .hljs-link {
+  color: #60a5fa;
+}
+
+body:has(.bg-slate-900) .hljs-section,
+body:has(.bg-slate-900) .hljs-selector-id,
+body:has(.bg-slate-900) .hljs-selector-class,
+body:has(.bg-slate-900) .hljs-selector-attr,
+body:has(.bg-slate-900) .hljs-selector-pseudo,
+body:has(.bg-slate-900) .hljs-template-variable,
+body:has(.bg-slate-900) .hljs-template-tag {
+  color: #67e8f9;
+}
+
+/* Custom Scrollbar Styling */
+/* Dark Theme */
+.bg-black main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-black main::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.bg-black main::-webkit-scrollbar-thumb {
+  background: rgba(34, 197, 94, 0.3);
+  border-radius: 6px;
+}
+
+.bg-black main::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 197, 94, 0.5);
+}
+
+/* Light Theme */
+.bg-gray-50 main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-gray-50 main::-webkit-scrollbar-track {
+  background: rgba(243, 244, 246, 0.5);
+}
+
+.bg-gray-50 main::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.3);
+  border-radius: 6px;
+}
+
+.bg-gray-50 main::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.5);
+}
+
+/* Blue/Cyan Theme */
+.bg-slate-900 main::-webkit-scrollbar {
+  width: 12px;
+}
+
+.bg-slate-900 main::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.bg-slate-900 main::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 6px;
+}
+
+.bg-slate-900 main::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.5);
 }
