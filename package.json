@@ -14,7 +14,7 @@
     "@ai-sdk/anthropic": "^2.0.41",
     "@ai-sdk/google": "^2.0.29",
     "@ai-sdk/openai": "^2.0.64",
-    "ai": "^5.0.89",
+    "ai": "^5.0.113",
     "highlight.js": "^11.11.1",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.3",
