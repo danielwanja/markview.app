@@ -29,8 +29,8 @@ Create professional presentations instantly using AI. Simple, fast, and powerful
 
 ```bash
 # Clone the repository
-git clone <your-repo-url>
-cd slidegen
+git clone https://github.com/danielwanja/markview.app.git
+cd markview.app
 
 # Install dependencies
 npm install
@@ -200,7 +200,7 @@ Contributions are welcome! Please:
 
 ## 📄 License
 
-[Add your license here]
+MIT License - see [LICENSE](LICENSE) for details.
 
 ## 🙏 Acknowledgments
 
@@ -211,8 +211,8 @@ Contributions are welcome! Please:
 
 ## 📞 Support
 
-- **Issues**: [GitHub Issues](your-repo/issues)
-- **Discussions**: [GitHub Discussions](your-repo/discussions)
+- **Issues**: [GitHub Issues](https://github.com/danielwanja/markview.app/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/danielwanja/markview.app/discussions)
 - **Documentation**: See docs in this repository
 
 ## 🎓 Tips for Best Results
