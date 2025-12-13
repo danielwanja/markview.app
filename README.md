@@ -1,4 +1,4 @@
-# SlideGen - AI-Powered Presentation Generator
+# Markview.app - AI-Powered Presentation Generator
 
 Create professional presentations instantly using AI. Simple, fast, and powerful.
 
@@ -231,14 +231,6 @@ MIT License - see [LICENSE](LICENSE) for details.
 - localStorage limited to ~5-10MB (export older presentations)
 - Streaming requires modern browser
 
-## 🗺️ Roadmap
-
-- [ ] Image generation integration
-- [ ] Template library
-- [ ] PDF export with styling
-- [ ] Collaborative editing
-- [ ] Version history
-- [ ] Presentation analytics
 
 ---
 
