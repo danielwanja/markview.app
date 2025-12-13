@@ -71,7 +71,7 @@ export const WelcomeScreen = ({
                   MARKVIEW.APP
                 </h1>
                 <div className={`text-xs font-mono mb-6 ${themeStyles.textSecondary} opacity-50`}>
-                  v1.0.5
+                  v1.0.6
                 </div>
               </div>
 
@@ -150,7 +150,7 @@ export const WelcomeScreen = ({
                     MARKVIEW.APP
                   </h1>
                   <div className={`text-sm font-mono mb-6 ${themeStyles.textSecondary} opacity-50`}>
-                    v1.0.5
+                    v1.0.6
                   </div>
                   <h2 className={`text-3xl font-mono font-bold mb-4 ${themeStyles.title}`}>
                     Transform Markdown into Beautiful Presentations
