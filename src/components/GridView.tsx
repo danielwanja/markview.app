@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 interface GridViewProps {
   pages: string[];
   isDark: boolean;
-  theme: 'dark' | 'light' | 'blue';
+  theme: 'dark' | 'light' | 'blue' | 'false';
   currentPage: number;
   selectedIndex: number;
   onNavigate: (index: number) => void;
@@ -113,7 +113,9 @@ export function GridView({
     ? 'bg-black/95'
     : theme === 'light'
     ? 'bg-gray-50/95'
-    : 'bg-slate-900/95';
+    : theme === 'blue'
+    ? 'bg-slate-900/95'
+    : 'bg-stone-950/95';
 
   // Title Text: High contrast for header and important text
   // Contrast ratio: 7:1+ for AAA accessibility compliance
@@ -121,7 +123,9 @@ export function GridView({
     ? 'text-green-400'
     : theme === 'light'
     ? 'text-gray-900'
-    : 'text-cyan-400';
+    : theme === 'blue'
+    ? 'text-cyan-400'
+    : 'text-amber-400';
 
   // Secondary Text: Instruction text and help content
   // Contrast ratio: 4.5:1+ for AA compliance
@@ -129,83 +133,107 @@ export function GridView({
     ? 'text-green-600'
     : theme === 'light'
     ? 'text-gray-600'
-    : 'text-cyan-600';
+    : theme === 'blue'
+    ? 'text-cyan-600'
+    : 'text-amber-600';
 
   // Primary Text: Page content preview text
   const themeText = theme === 'dark'
     ? 'text-green-400'
     : theme === 'light'
     ? 'text-gray-900'
-    : 'text-cyan-400';
+    : theme === 'blue'
+    ? 'text-cyan-400'
+    : 'text-amber-400';
 
   // Page Background: Background of individual page cards
   const themePageBg = theme === 'dark'
     ? 'bg-black'
     : theme === 'light'
     ? 'bg-white'
-    : 'bg-slate-900';
+    : theme === 'blue'
+    ? 'bg-slate-900'
+    : 'bg-stone-950';
 
   // Card Border: Default border color for unselected cards
   const themeCardBorder = theme === 'dark'
     ? 'border-green-900/40'
     : theme === 'light'
     ? 'border-gray-300'
-    : 'border-cyan-900/40';
+    : theme === 'blue'
+    ? 'border-cyan-900/40'
+    : 'border-amber-900/40';
 
   // Card Hover Border: Border color on hover state
   const themeCardHoverBorder = theme === 'dark'
     ? 'hover:border-green-700'
     : theme === 'light'
     ? 'hover:border-blue-400'
-    : 'hover:border-cyan-700';
+    : theme === 'blue'
+    ? 'hover:border-cyan-700'
+    : 'hover:border-amber-700';
 
   // Current Page Ring: Indicator for the currently viewed page
   const themeCurrentRing = theme === 'dark'
     ? 'ring-2 ring-green-700 ring-offset-2 ring-offset-black'
     : theme === 'light'
     ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-50'
-    : 'ring-2 ring-cyan-700 ring-offset-2 ring-offset-slate-900';
+    : theme === 'blue'
+    ? 'ring-2 ring-cyan-700 ring-offset-2 ring-offset-slate-900'
+    : 'ring-2 ring-amber-700 ring-offset-2 ring-offset-stone-950';
 
   // Selected Card Ring: Strong visual indicator for keyboard-selected card
   const themeSelectedRing = theme === 'dark'
     ? 'ring-4 ring-green-500'
     : theme === 'light'
     ? 'ring-4 ring-blue-600'
-    : 'ring-4 ring-cyan-500';
+    : theme === 'blue'
+    ? 'ring-4 ring-cyan-500'
+    : 'ring-4 ring-amber-500';
 
   // Selected Card Shadow: Glow effect for selected card
   const themeSelectedShadow = theme === 'dark'
     ? 'shadow-2xl shadow-green-500/50'
     : theme === 'light'
     ? 'shadow-2xl shadow-blue-600/30'
-    : 'shadow-2xl shadow-cyan-500/50';
+    : theme === 'blue'
+    ? 'shadow-2xl shadow-cyan-500/50'
+    : 'shadow-2xl shadow-amber-500/50';
 
   // Page Number Background: Default background for page number badge
   const themePageNumberBg = theme === 'dark'
     ? 'bg-black/90'
     : theme === 'light'
     ? 'bg-white/90'
-    : 'bg-slate-900/90';
+    : theme === 'blue'
+    ? 'bg-slate-900/90'
+    : 'bg-stone-950/90';
 
   // Page Number Text: Text color for page number
   const themePageNumberText = theme === 'dark'
     ? 'text-green-400'
     : theme === 'light'
     ? 'text-gray-700'
-    : 'text-cyan-400';
+    : theme === 'blue'
+    ? 'text-cyan-400'
+    : 'text-amber-400';
 
   // Selected Page Number: Highlighted background for selected card's page number
   const themeSelectedPageBg = theme === 'dark'
     ? 'bg-green-500'
     : theme === 'light'
     ? 'bg-blue-600'
-    : 'bg-cyan-500';
+    : theme === 'blue'
+    ? 'bg-cyan-500'
+    : 'bg-amber-500';
 
   // Selected Page Number Text: Contrasting text for selected badge
   const themeSelectedPageText = theme === 'dark'
     ? 'text-black'
     : theme === 'light'
     ? 'text-white'
+    : theme === 'blue'
+    ? 'text-black'
     : 'text-black';
 
   // Current Badge Background: "CURRENT" label background
@@ -213,13 +241,17 @@ export function GridView({
     ? 'bg-green-500'
     : theme === 'light'
     ? 'bg-blue-600'
-    : 'bg-cyan-500';
+    : theme === 'blue'
+    ? 'bg-cyan-500'
+    : 'bg-amber-500';
 
   // Current Badge Text: "CURRENT" label text
   const themeCurrentBadgeText = theme === 'dark'
     ? 'text-black'
     : theme === 'light'
     ? 'text-white'
+    : theme === 'blue'
+    ? 'text-black'
     : 'text-black';
 
   // Close Button: Styled close button colors
@@ -227,28 +259,36 @@ export function GridView({
     ? 'border-green-700 text-green-400 hover:bg-green-500/10'
     : theme === 'light'
     ? 'border-gray-300 text-gray-700 hover:bg-gray-100'
-    : 'border-cyan-700 text-cyan-400 hover:bg-cyan-500/10';
+    : theme === 'blue'
+    ? 'border-cyan-700 text-cyan-400 hover:bg-cyan-500/10'
+    : 'border-amber-700 text-amber-400 hover:bg-amber-500/10';
 
   // Card Hover Background: Subtle background tint on hover
   const themeCardHoverBg = theme === 'dark'
     ? 'hover:bg-green-950/20'
     : theme === 'light'
     ? 'hover:bg-blue-50'
-    : 'hover:bg-cyan-950/20';
+    : theme === 'blue'
+    ? 'hover:bg-cyan-950/20'
+    : 'hover:bg-amber-950/20';
 
   // Header Border: Bottom border for header section
   const themeHeaderBorder = theme === 'dark'
     ? 'border-green-900/30'
     : theme === 'light'
     ? 'border-gray-200'
-    : 'border-cyan-900/30';
+    : theme === 'blue'
+    ? 'border-cyan-900/30'
+    : 'border-amber-900/30';
 
   // Scrollbar Theme Class: Apply theme-specific scrollbar styling
   const themeScrollbar = theme === 'dark'
     ? 'dark-scrollbar'
     : theme === 'light'
     ? 'light-scrollbar'
-    : 'blue-scrollbar';
+    : theme === 'blue'
+    ? 'blue-scrollbar'
+    : 'sunset-scrollbar';
 
   return (
     <div
